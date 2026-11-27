@@ -2,9 +2,9 @@
 
 ## 产品与范围
 
-dbx-readme 是 Node.js >=22 / TypeScript / ESM 的本地 CLI 与可编程渲染基础设施。目标是把仓库中的 JSON 配置转为可提交的浅色、深色 SVG，并在用户明确指定时维护 README 中的一小块嵌入标记。当前版本为 `0.3.0`（`main`；首个公开版本为 `v0.1.0`，最近可用的固定标签为 `v0.2.2`），仓库为 [Dianboxi/dbx-readme](https://github.com/Dianboxi/dbx-readme)。
+dbx-readme 是 Node.js >=22 / TypeScript / ESM 的本地 CLI 与可编程渲染基础设施。目标是把仓库中的 JSON 配置转为可提交的浅色、深色横幅资产（SVG / PNG / APNG / GIF，可选 Canvas 运行时），并在用户明确指定时维护 README 中的一小块嵌入标记。当前版本为 `0.3.0`（`main`；首个公开版本为 `v0.1.0`，最近可用的固定标签为 `v0.2.2`），仓库为 [Dianboxi/dbx-readme](https://github.com/Dianboxi/dbx-readme)。
 
-`ascii` 是第一个 **renderer preset**；`terminal`、`ocean`、`neon`、`minimal` 是独立 **theme**。后续可增加非 ASCII 渲染器，不需要把所有样式硬塞入 ASCII 的选项。
+`ascii` 与 `halftone` 是两个已注册的 **renderer preset**；`terminal`、`ocean`、`neon`、`minimal` 是独立 **theme**。新增渲染器不需要把所有样式硬塞入 ASCII 的选项。
 
 v1 不包含 GitHub Action、托管 Web 服务、MCP 服务、HTTP API、登录 / 会话、数据库、邮件或定时任务。没有应用凭据或服务端秘密需要配置；因此不创建这些能力的空白运维文档。可分发的 agent skill 是操作指南，不是 CLI 内嵌的 LLM 执行器。
 
@@ -22,7 +22,7 @@ JSON configuration -> common validation -> preset / theme lookup
                         |                                           |
                         +------------- BannerPreset.render ---------+
                                               |
-                                       two SVG strings
+                                       assets (SVG / PNG / APNG / GIF / runtime)
                                               |
                          safe root-bound paths / generated snippet
                                               |
@@ -53,13 +53,17 @@ export interface RenderContext {
   readonly config: BannerConfig;
   readonly palette: ThemePalette;
   readonly variant: ThemeVariant;
+  readonly root: string;
 }
 
 export interface BannerPreset {
   readonly id: string;
   readonly description: string;
   validateOptions(options: Record<string, unknown>): void;
+  defaultOptions?(): Record<string, unknown>;
+  exportDefaults?: PresetExportDefaults;
   render(context: RenderContext): string | Promise<string>;
+  renderAssets?(context: RenderContext): Promise<readonly BannerAsset[]> | readonly BannerAsset[];
 }
 ```
 
@@ -72,16 +76,16 @@ const registry = new PresetRegistry();
 registry.register(myPreset); // myPreset implements BannerPreset
 ```
 
-这不是 JSON 插件系统。新 renderer 必须自己验证选项、输出有效且安全的 SVG，并遵守既有上下文契约。注册表不提供沙箱；程序化接入新实现等于信任该代码。无需通过改变 `theme` 来“注册”新布局。
+这不是 JSON 插件系统。新 renderer 必须自己验证选项、输出有效且安全的资产（SVG 或受大小上限约束的二进制/文本），并遵守既有上下文契约。注册表不提供沙箱；程序化接入新实现等于信任该代码。无需通过改变 `theme` 来“注册”新布局。
 
 ## 关键操作与副作用
 
 | 操作 | 前置条件 | 可写范围 / 成功结果 | 拒绝或失败情况 |
 | --- | --- | --- | --- |
 | `init` | 已确认目标根目录，选项有效 | 只创建指定 JSON 配置 | 配置已存在时默认拒绝；只有显式 `--force` 才允许覆盖 |
-| `generate` | JSON、preset、theme、选项、路径有效 | 写 `<outputDir>/banner.light.svg`、`banner.dark.svg`；stdout 给出片段 | 输入、渲染或路径错误，不通过扩大范围绕过 |
-| `generate --readme PATH` | 用户明确要求插入 / 更新指定 README | 两张 SVG 与该 README 的受管块；块外原文保留 | 异常或重复标记需处理，不猜测删除范围 |
-| `generate --check` | 相同的配置与路径校验 | 比较 SVG，不写文件 | 缺失、过期或无效输入以非零退出 |
+| `generate` | JSON、preset、theme、选项、路径有效 | 按 preset 的 `exportDefaults` / 配置 `export` 写多资产（SVG / PNG / APNG / GIF，`--web` 加运行时）；stdout 给出片段 | 输入、渲染或路径错误，不通过扩大范围绕过 |
+| `generate --readme PATH` | 用户明确要求插入 / 更新指定 README | 对应资产与该 README 的受管块；块外原文保留 | 异常或重复标记需处理，不猜测删除范围 |
+| `generate --check` | 相同的配置与路径校验 | 比较全部产物字节，不写文件 | 缺失、过期或无效输入以非零退出 |
 | `generate --check --readme PATH` | 与上行相同，并显式指定 README | 同时比较该 README 受管块，不写文件 | README 或产物与预期不一致时失败 |
 | `presets` / `themes` | CLI 可运行 | 只输出元数据，可 `--json` | 不修改项目 |
 | 安装 skill | 用户授权安装说明 | 标准 skills 路径下的操作指南 | 不自动生成横幅、不自动授权 README 编辑 |
@@ -94,7 +98,7 @@ registry.register(myPreset); // myPreset implements BannerPreset
 2. **配置是数据**：只解析 JSON；验证 `schemaVersion: 1`、通用字段与未知字段。preset 特有设置留在 `options` 并由对应 preset 验证。不执行配置 JavaScript、不加载任意代码插件。
 3. **ASCII 输入**：标题非空、单行、最多 120 字符，所有字形必须受所选字体支持；副标题为最多 240 字符的普通文本。标题缺失字形报错，而非悄悄删除字符。`mixed` 以外的字体转为大写。
 4. **art 来源**：只按名称选择已安装依赖中的内置 piece；拒绝 `meta.clock` 为真的实时时钟类 piece，以保证可重复生成。不拉取远程用户 SVG，也不把路径、URL 或原始 SVG 当成配置 art。
-5. **产物契约**：输出固定为 light / dark 两个 SVG，保留原生动画；不把任意远程资源合并进产物。当前 ASCII 标题采样为 8 fps，每张 SVG 上限 2 MB；速度限制为 0.25–4。
+5. **产物契约**：输出 light / dark 各一套资产，格式由 `export` 决定（`svg / png / apng / gif`；`web` 另出 `atlas.png / player.js / embed.html`）。SVG 保留原生动画；非 SVG 资产有各自字节上限（PNG/APNG/GIF 4 MB，JS/HTML 1 MB）；`--check` 按最终字节比较。
 6. **README 输出**：受管块标记为 `<!-- readme-banner:start -->` / `<!-- readme-banner:end -->`。图片 URL 从 README 所在目录计算并逐段 URI 编码；alt 文本进行 HTML 转义。默认没有 README 写入。
 7. **安装边界**：本地生成不需要远程渲染服务；`npm install`、GitHub `npx --package` 与 skill 安装本身仍可能联网、执行可信包代码。JSON 不执行代码，不等于安装无代码执行风险。
 

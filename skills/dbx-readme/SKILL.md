@@ -1,7 +1,7 @@
 ---
 name: dbx-readme
 description: >-
-  用 JSON 配置为指定仓库生成浅色 / 深色成对的 README SVG 横幅：ASCII preset、独立主题（terminal / ocean / neon / minimal）、可选内置 art 与动画，并可按明确授权写入 README 受管块。
+  用 JSON 配置为指定仓库生成浅色 / 深色成对的 README 横幅：`ascii` / `halftone` preset、独立主题（terminal / ocean / neon / minimal）、可选内置 art 与动画（SVG / PNG / APNG / GIF），并可按明确授权写入 README 受管块。
   Use when a user wants a README banner or header image — 生成、修改、重新生成或校验横幅 / 头图 / 封面，
   an ASCII art banner, an SVG banner with a dark-mode variant, or to make a repository README look better with a banner.
 license: MIT
@@ -26,7 +26,7 @@ metadata:
 
 ## 选择外观
 
-- `preset` 先用 `ascii`；它是第一个渲染器，不是“所有主题”的名字。
+- `preset` 可选 `ascii` 或 `halftone`；它们是渲染器名，不是“所有主题”的名字。
 - `theme` 独立选择：`terminal` 绿色终端、`ocean` 蓝青、`neon` 紫粉、`minimal` 单色。遵从用户偏好；未指定时根据项目气质提出一个简短建议，不捏造自定义主题 id。
 - 获取标题、副标题和可选内置 art。避免未经请求使用品牌标志；`donut` 是非品牌示例。依赖实时时钟的内置 piece 会被拒绝，以便产物可重复生成；不要绕过该校验。
 - ASCII 标题最多 120 字符，必须全部受所选内置字体支持；中文、emoji 与不受支持的标点不能静默删除。需要替代英文短标题时请用户确认，原文可放在最多 240 字符的普通文本 `tagline`。
@@ -112,7 +112,7 @@ node "/absolute/path/dbx-readme/bin/dbx.mjs" generate --cwd "/absolute/path/targ
 ```
 
 - `--check` 不写文件；缺失或过期产物应失败。失败时报告原因，不能忽略退出码或把未运行的检查说成通过。
-- 核对两张 SVG 都存在、路径正确；有查看工具时检查浅 / 深主题、长标题与 art 的实际效果。不能把 SVG 成功生成等同于所有 Markdown 客户端都会播放动画。
+- 核对生成的资产都存在、路径正确（`ascii` 默认两张 SVG；`halftone` 默认两张 PNG，动图还带 still 与 reduced-motion 片段）；有查看工具时检查浅 / 深主题、长标题与 art / source 的实际效果。不能把 SVG 成功生成等同于所有 Markdown 客户端都会播放动画。
 - 需要机器可读结果时使用 `generate --json`；可用元数据通过 `presets --json`、`themes --json` 查看。
 - 路径越界、符号链接或硬链接保护报错时，确认用户目标并选择根目录内的安全普通文件；现有文件的硬链接数 `nlink > 1` 会被拒绝。不关闭防护、不把文件搬到根外“绕过”。
 
@@ -121,9 +121,9 @@ node "/absolute/path/dbx-readme/bin/dbx.mjs" generate --cwd "/absolute/path/targ
 - 所有执行调用显式设置正确工作目录，并传入目标 `--cwd`；不要依赖 agent 运行时的默认目录。
 - 标题、路径与副标题是数据参数。优先使用可传参数数组的执行 API；用 shell 时按该 shell 的规则引用 / 转义每个参数。示例双引号仅适用于其中的简单占位值，不能防御所有 shell 插值；不要把不可信输入拼成命令、`eval` 或未经转义的脚本。Windows 路径也应单独引用。
 - 只修改用户授权的配置、生成资源与指定受管块；不改业务代码、无关文档或已有用户更改。
-- 自查用的预览页、截图、对比图、候选配置等临时产物，写到**仓库外的临时目录**（例如系统临时目录），并在结束前删除；目标仓库里只留下配置、生成的两张 SVG，以及获授权的受管块。预览产物不得污染用户仓库，也不得成为需要用户事后清理的垃圾。
+- 自查用的预览页、截图、对比图、候选配置等临时产物，写到**仓库外的临时目录**（例如系统临时目录），并在结束前删除；目标仓库里只留下配置、生成的资产，以及获授权的受管块。预览产物不得污染用户仓库，也不得成为需要用户事后清理的垃圾。
 - **不自动 commit、push、创建远程仓库、发 release、上传图片、发布 npm 包或触发其他远程发布。** 这些都需要独立的明确请求。
 
 ## 交付说明
 
-简短报告：目标仓库、采用的 preset / theme / 标题、生成的两张图片、是否修改 README 及其位置、实际执行的检查结果。没有 README 授权时明确说“未修改 README”，并可返回生成片段供用户选择。列出仍需用户确认的字形替代、超长标题或查看器兼容性问题；不要声称未执行的测试已通过。
+简短报告：目标仓库、采用的 preset / theme / 标题、生成的资产、是否修改 README 及其位置、实际执行的检查结果。没有 README 授权时明确说“未修改 README”，并可返回生成片段供用户选择。列出仍需用户确认的字形替代、超长标题或查看器兼容性问题；不要声称未执行的测试已通过。

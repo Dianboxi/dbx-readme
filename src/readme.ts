@@ -7,17 +7,36 @@ export function escapeHtml(input: string): string {
   return input.replace(/&/gu, '&amp;').replace(/</gu, '&lt;').replace(/>/gu, '&gt;').replace(/"/gu, '&quot;').replace(/'/gu, '&#39;');
 }
 
-export function bannerSnippet(title: string, outputDir: string, readme = 'README.md'): string {
+/** Explicit filenames for a non-default snippet. Defaults reproduce the historic SVG snippet exactly. */
+export interface BannerSnippetOptions {
+  /** Light-theme primary file (basename), e.g. "banner.light.gif". */
+  readonly light: string;
+  /** Dark-theme primary file (basename). */
+  readonly dark: string;
+  /** Light-theme still fallback for users who prefer reduced motion. */
+  readonly lightStatic?: string;
+  /** Dark-theme still fallback for users who prefer reduced motion. */
+  readonly darkStatic?: string;
+  readonly width?: number;
+}
+
+function snippetFrom(title: string, outputDir: string, readme: string, light: string, dark: string, width: number, lightStatic?: string, darkStatic?: string): string {
   const prefix = path.posix.relative(path.posix.dirname(readme.replace(/\\/gu, '/')), outputDir.replace(/\\/gu, '/'));
   const url = (name: string) => [...(prefix ? prefix.split('/') : []), name].map((part) => encodeURIComponent(part)).join('/');
-  return [
-    START_MARKER,
-    '<picture>',
-    `  <source media="(prefers-color-scheme: dark)" srcset="${url('banner.dark.svg')}">`,
-    `  <img alt="${escapeHtml(title)}" src="${url('banner.light.svg')}" width="960">`,
-    '</picture>',
-    END_MARKER,
-  ].join('\n');
+  const lines = [START_MARKER, '<picture>'];
+  if (lightStatic !== undefined) lines.push(`  <source media="(prefers-color-scheme: dark) and (prefers-reduced-motion: reduce)" srcset="${url(darkStatic ?? lightStatic)}">`);
+  if (lightStatic !== undefined) lines.push(`  <source media="(prefers-reduced-motion: reduce)" srcset="${url(lightStatic)}">`);
+  lines.push(`  <source media="(prefers-color-scheme: dark)" srcset="${url(dark)}">`);
+  lines.push(`  <img alt="${escapeHtml(title)}" src="${url(light)}" width="${width}">`);
+  lines.push('</picture>', END_MARKER);
+  return lines.join('\n');
+}
+
+export function bannerSnippet(title: string, outputDir: string, readme = 'README.md', options?: BannerSnippetOptions): string {
+  const light = options?.light ?? 'banner.light.svg';
+  const dark = options?.dark ?? 'banner.dark.svg';
+  const width = options?.width ?? 960;
+  return snippetFrom(title, outputDir, readme, light, dark, width, options?.lightStatic, options?.darkStatic);
 }
 
 /** Only replace our unambiguous managed block; preserve all other text. */

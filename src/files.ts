@@ -46,6 +46,11 @@ export async function optionalText(filename: string): Promise<string | undefined
   catch (error) { if (missing(error)) return undefined; throw error; }
 }
 
+export async function optionalBytes(filename: string): Promise<Buffer | undefined> {
+  try { return await readFile(filename); }
+  catch (error) { if (missing(error)) return undefined; throw error; }
+}
+
 export async function readText(root: string, filename: string): Promise<string> {
   const absolute = await safePath(root, filename);
   const text = await optionalText(absolute);
@@ -53,7 +58,7 @@ export async function readText(root: string, filename: string): Promise<string> 
   return text;
 }
 
-export interface PlannedWrite { path: string; content: string }
+export interface PlannedWrite { path: string; content: string | Uint8Array }
 
 /** Preflight the entire plan before writes; unchanged files keep their mtime. */
 export async function applyPlan(root: string, plan: readonly PlannedWrite[], check = false): Promise<string[]> {
@@ -62,15 +67,26 @@ export async function applyPlan(root: string, plan: readonly PlannedWrite[], che
     try {
       if (!(await lstat(absolute)).isFile()) throw new Error(`Expected regular file: ${file.path}`);
     } catch (error) { if (!missing(error)) throw error; }
-    return { ...file, absolute, current: await optionalText(absolute) };
+    const binary = typeof file.content !== 'string';
+    const current = binary ? await optionalBytes(absolute) : await optionalText(absolute);
+    return { ...file, absolute, current: current as string | Buffer | undefined, binary };
   }));
-  const changed = targets.filter((file) => file.current !== file.content);
+  const changed = targets.filter((file) => {
+    if (file.current === undefined) return true;
+    if (file.binary) {
+      const next = file.content as Uint8Array;
+      return !Buffer.isBuffer(file.current) || file.current.length !== next.byteLength || Buffer.compare(file.current, Buffer.from(next.buffer, next.byteOffset, next.byteLength)) !== 0;
+    }
+    return file.current !== (file.content as string);
+  });
   if (!check) {
     for (const file of changed) {
       await mkdir(path.dirname(file.absolute), { recursive: true });
       // Recheck immediately before writing to catch changed directory entries.
       await safePath(root, file.path);
-      await writeFile(file.absolute, file.content, { encoding: 'utf8', flag: file.current === undefined ? 'wx' : 'w' });
+      const flag = file.current === undefined ? 'wx' : 'w';
+      if (file.binary) await writeFile(file.absolute, file.content as Uint8Array, { flag });
+      else await writeFile(file.absolute, file.content as string, { encoding: 'utf8', flag });
     }
   }
   return changed.map((file) => file.path);

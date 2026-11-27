@@ -56,7 +56,8 @@
     "dbx"
   ],
   "dependencies": {
-    "ascii.rest": "0.4.0"
+    "ascii.rest": "0.4.0",
+    "gifenc": "^1.0.3"
   },
   "devDependencies": {
     "@types/node": "^22.19.0",

@@ -33,12 +33,16 @@ init options:
   --preset ID         Renderer preset (default: ascii)
   --theme ID          Color theme: terminal, ocean, neon, minimal
   --art NAME          Built-in ASCII artwork, e.g. donut, rust, typescript
+  --source PATH       Image for the halftone preset (repository-relative .png)
   --effect EFFECT     glint, type, still (default: glint)
+  --export FORMAT     Primary README format: svg, png, apng, gif (preset default: svg)
   --force             Explicitly overwrite an existing configuration
 
 generate options:
   --readme PATH       Explicitly insert/update a managed block in an existing .md file
   --check             Read-only drift check; exit 1 if generated files differ
+  --export FORMAT     Override the primary README format for this run
+  --web               Also write runtime atlas, player, and banner.embed.html
 
 topics options:
   get                 Show the current description and topics
@@ -47,7 +51,7 @@ topics options:
   --repo OWNER/NAME   Target repository (default: the repository at --cwd)
   --config PATH       Presentation config (default: presentation.config.json)
 
-Generated assets: <outputDir>/banner.light.svg and banner.dark.svg.
+Generated assets: banner.<variant>.<role>.<ext> under <outputDir>; SVG stills keep banner.<variant>.svg.
 No scripts run from project configuration. Nothing is committed or pushed.
 `;
 
@@ -61,8 +65,9 @@ export async function runCli(args: string[], io: CliIO = { out: console.log, err
         help: { type: 'boolean', short: 'h' }, version: { type: 'boolean', short: 'v' },
         cwd: { type: 'string' }, config: { type: 'string' }, json: { type: 'boolean' },
         title: { type: 'string' }, tagline: { type: 'string' }, preset: { type: 'string' },
-        theme: { type: 'string' }, art: { type: 'string' }, effect: { type: 'string' },
-        force: { type: 'boolean' }, readme: { type: 'string' }, check: { type: 'boolean' },
+        theme: { type: 'string' }, art: { type: 'string' }, effect: { type: 'string' }, export: { type: 'string' },
+        source: { type: 'string' },
+        force: { type: 'boolean' }, readme: { type: 'string' }, check: { type: 'boolean' }, web: { type: 'boolean' },
         repo: { type: 'string' }, yes: { type: 'boolean' },
       },
     });
@@ -84,8 +89,8 @@ export async function runCli(args: string[], io: CliIO = { out: console.log, err
     }
     const allowed = new Set<string>(['help', 'version', 'json']);
     const perCommand: Record<string, string[]> = {
-      init: ['cwd', 'config', 'title', 'tagline', 'preset', 'theme', 'art', 'effect', 'force'],
-      generate: ['cwd', 'config', 'readme', 'check'],
+      init: ['cwd', 'config', 'title', 'tagline', 'preset', 'theme', 'art', 'effect', 'export', 'source', 'force'],
+      generate: ['cwd', 'config', 'readme', 'check', 'export', 'web'],
       topics: ['cwd', 'config', 'repo', 'yes'],
       presets: [],
       themes: [],
@@ -147,14 +152,21 @@ export async function runCli(args: string[], io: CliIO = { out: console.log, err
     const configPath = relativePath(values.config ?? DEFAULT_CONFIG);
     if (!configPath.endsWith('.json')) throw new Error('--config must name a .json file.');
     if (command === 'init') {
+      const presetId = values.preset ?? 'ascii';
+      const preset = registry.get(presetId);
+      const options: Record<string, unknown> = { ...(preset.defaultOptions ? preset.defaultOptions() : {}) };
+      if (values.art !== undefined) options.art = values.art;
+      if (values.effect !== undefined) options.effect = values.effect;
+      if (values.source !== undefined) options.source = values.source;
       const config = parseConfig({
-        schemaVersion: 1, preset: values.preset ?? 'ascii', theme: values.theme ?? 'terminal',
+        schemaVersion: 1, preset: presetId, theme: values.theme ?? 'terminal',
         title: values.title ?? path.basename(root),
         ...(values.tagline !== undefined ? { tagline: values.tagline } : {}),
         outputDir: 'assets/banner',
-        options: { effect: values.effect ?? 'glint', ...(values.art !== undefined ? { art: values.art } : {}) },
+        options,
+        ...(values.export !== undefined ? { export: { readme: values.export } } : {}),
       });
-      registry.get(config.preset).validateOptions(config.options);
+      preset.validateOptions(config.options);
       getTheme(config.theme);
       relativePath(config.outputDir);
       const existing = await optionalText(await safePath(root, configPath));
@@ -165,8 +177,14 @@ export async function runCli(args: string[], io: CliIO = { out: console.log, err
     }
     const readmePath = values.readme === undefined ? undefined : relativePath(values.readme);
     if (readmePath !== undefined && !/\.md$/iu.test(readmePath)) throw new Error('--readme must name an existing .md file.');
-    const config = readConfigText(await readText(root, configPath));
-    const generated = await generateBanner(config, registry, readmePath);
+    let config = readConfigText(await readText(root, configPath));
+    if (values.export !== undefined) {
+      config = parseConfig({ ...config, export: { ...(config.export ?? {}), readme: values.export } });
+    }
+    if (values.web === true) {
+      config = parseConfig({ ...config, export: { ...(config.export ?? {}), web: true } });
+    }
+    const generated = await generateBanner(config, registry, readmePath, root);
     const plan = [...generated.files];
     if (readmePath !== undefined) {
       const current = await readText(root, readmePath);
@@ -178,10 +196,11 @@ export async function runCli(args: string[], io: CliIO = { out: console.log, err
     const changed = await applyPlan(root, plan, values.check === true);
     const clean = changed.length === 0;
     if (values.json) {
-      io.out(JSON.stringify({ ok: !values.check || clean, command, root, check: values.check === true, changed, files: generated.files.map((file) => file.path), snippet: generated.snippet }, null, 2));
+      io.out(JSON.stringify({ ok: !values.check || clean, command, root, check: values.check === true, changed, files: generated.files.map((file) => file.path), snippet: generated.snippet, ...(generated.webSnippet !== undefined ? { webSnippet: generated.webSnippet } : {}) }, null, 2));
     } else {
       io.out(values.check ? (clean ? 'Banner assets are up to date.' : `Banner drift detected:\n${changed.join('\n')}`) : `Generated ${generated.files.length} assets (${changed.length} files changed).`);
       io.out(generated.snippet);
+      if (generated.webSnippet !== undefined) io.out(`\nWeb embed:\n${generated.webSnippet}`);
     }
     return values.check && !clean ? 1 : 0;
   } catch (error) {

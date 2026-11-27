@@ -34,13 +34,14 @@
 | --- | --- |
 | `$schema` | 可选的编辑器 schema 提示字符串；不是代码入口，也不会令渲染器下载远程 SVG |
 | `schemaVersion` | 必须为数字 `1` |
-| `preset` | 必填非空字符串，最多 64 字符；当前内置为 `ascii` |
+| `preset` | 必填非空字符串，最多 64 字符；当前内置为 `ascii`、`halftone` |
 | `theme` | 必填非空字符串，最多 64 字符；`terminal`、`ocean`、`neon`、`minimal` |
 | `title` | 必填非空单行字符串，最多 120 字符；ASCII preset 还逐字检查字形支持 |
 | `tagline` | 可选非空单行普通文本，最多 240 字符，可包含中文；不需要时省略 |
 | `colors` | 可选的 1–8 个 `#rrggbb` 颜色，覆盖标题颜色 / 渐变；浅深色标题都会使用此覆盖 |
 | `outputDir` | 输出目录，省略时为 `assets/banner`；必须在目标根目录安全边界内。用户点名了位置时取该目录本身（“放 `assets` 里”→ `assets`），不要额外嵌套一层 |
 | `options` | 可选 JSON 对象，省略等价于 `{}`；由所选 preset 验证 |
+| `export` | 可选导出配置：`readme`（`svg` / `png` / `apng` / `gif`）、`still`（`svg` / `png`）、`motion`（`fps` 1–60、`duration` 0.1–30 秒）、`web`（布尔，生成 Canvas 运行时）。省略时用 preset 的默认值 |
 
 不接受未知顶层字段、控制字符、空标题、错误版本或非对象配置。`preset` 不是主题名；不要把 `ocean` 写成 preset。JSON 不能注册插件，也不能导入模块、执行 shell 命令或提供函数。
 
@@ -58,6 +59,29 @@
 | `background` | 布尔值，默认 `false`；为 `true` 时使用当前浅 / 深主题的背景色，而不是 CSS 颜色字符串 |
 
 未提供 `fill` 时保留渲染器自己的浅 / 深色填充选择。主题与 art 各有自身颜色，顶层 `colors` 不是对整个 SVG 的全局换色操作。`still` 会冻结标题与内置 art 的动画，但 art 的动画帧数据仍保留在 SVG 中，因此不保证文件体积显著减小。
+
+## Halftone preset 的 options
+
+| 字段 | 可用值 / 行为 |
+| --- | --- |
+| `source` | 必填，仓库内相对 `.png` 路径；拒绝绝对路径与 `..` |
+| `cell` | 点阵格边长，整数 4–32，默认 9；越大点越粗、输出越小 |
+| `radius` | 最大点半径比例 0.1–0.5，默认 0.46 |
+| `gamma` | 亮度→半径曲线 0.2–3，默认 1.18 |
+| `contrast` | 以 0.5 为心的对比度 0.1–4，默认 1 |
+| `brightness` | -0.5–0.5，默认 0 |
+| `saturation` | 0–2，0 为灰阶，1 原样，默认 1 |
+| `posterize` | 0–8，0 关闭；2–8 为亮度分级数 |
+| `threshold` | 0–1，可选；亮度 ≤ 阈值出满点、否则空白（硬边海报化） |
+| `invert` | 布尔，反转明暗 |
+| `mode` | `color`（默认）或 `mono` |
+| `color` | `mono` 模式下的墨色 `#rrggbb` |
+| `motion` | `none`、`breathe`（默认）、`sweep` |
+| `motionAmplitude` | 0–1，默认 0.18 |
+| `motionSpeed` | 0.25–4，默认 1 |
+| `maxWidth` | 200–4096，默认 960 |
+
+`halftone` 默认 `export.readme = png`、`export.still = png`；要动图请显式设 `"readme": "gif"`（或 `apng`），CLI 用 `--export gif`。`export.web: true` 时额外产出 `banner.<variant>.atlas.png`、`banner.player.js`、`banner.embed.html`。
 
 ### 字形与长度
 
@@ -98,8 +122,14 @@ GitHub 入口需要 Git 和网络。以下示例以本地入口说明目标隔�
 # 在目标仓库中创建配置；不会生成图片或编辑 README
 node "/absolute/path/dbx-readme/bin/dbx.mjs" init --cwd "/absolute/path/my-project" --config "banner.config.json" --preset ascii --theme ocean --title "MY PROJECT" --tagline "Build something useful" --art donut --effect glint
 
-# 默认只生成 assets/banner/banner.light.svg、banner.dark.svg 并输出片段
+# 默认按 preset 的 exportDefaults 生成：ascii 出两张 SVG；halftone 出两张 PNG
 node "/absolute/path/dbx-readme/bin/dbx.mjs" generate --cwd "/absolute/path/my-project" --config "banner.config.json"
+
+# halftone 动图：GIF 或 APNG（自动附带静态 PNG 回退）
+node "/absolute/path/dbx-readme/bin/dbx.mjs" generate --cwd "/absolute/path/my-project" --config "banner.config.json" --export gif
+
+# halftone 网页运行时：额外写 atlas / player.js / embed.html
+node "/absolute/path/dbx-readme/bin/dbx.mjs" generate --cwd "/absolute/path/my-project" --config "banner.config.json" --export apng --web
 
 # 仅用户授权插入时使用 --readme
 node "/absolute/path/dbx-readme/bin/dbx.mjs" generate --cwd "/absolute/path/my-project" --config "banner.config.json" --readme "README.md"
@@ -113,7 +143,7 @@ node "/absolute/path/dbx-readme/bin/dbx.mjs" generate --cwd "/absolute/path/my-p
 ## 文件与 README 契约
 
 - `--cwd` 是本次操作的根目录。默认配置名是 `banner.config.json`；配置路径、输出路径、README 路径均受根目录限制，并检查符号链接逃逸；硬链接数大于 1（`nlink > 1`）的现有文件也会被拒绝。推荐在该根目录下使用清晰的相对路径。
-- 固定文件名为 `<outputDir>/banner.light.svg` 与 `<outputDir>/banner.dark.svg`，不要猜测额外文件名或擅自删除旧目录。
+- 文件名统一为 `<outputDir>/banner.<variant>.<role>.<ext>`；`svg + still` 保留历史名 `banner.light.svg` / `banner.dark.svg`。动图会同时产出 `banner.<variant>.still.png` 并在 README 片段中给出 `prefers-reduced-motion` 静态回退；`web` 额外产出 `banner.<variant>.atlas.png`、`banner.player.js`、`banner.embed.html`。不要猜测额外文件名或擅自删除旧目录。
 - 不带 `--readme` 时，只写图片并返回嵌入片段，不扫描并修改所有 README。
 - 显式 `--readme` 授权对已存在的 `.md` 文件的受管块进行插入 / 更新；边界是 `<!-- readme-banner:start -->` 和 `<!-- readme-banner:end -->`，块外保留。这两个标记是稳定的产物格式，不随产品改名而变化，不要改写它们。完整标记即使出现在同一 README 的代码示例中也会被算作标记，所以不要重复放置演示标记对。标记损坏或重复时应先检查错误，不手工删除无关正文来“修好”生成。
 - 图片 URL 相对于目标 README 所在目录，路径逐段 URI 编码；alt 文本 HTML 转义。优先使用实际生成片段，不手动推算子目录路径或拼接未转义标题。

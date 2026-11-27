@@ -17,7 +17,7 @@ test('validates JSON, BOM, schema version, and common keys', () => {
 
 test('presets and color themes have independent registries', async () => {
   const registry = createRegistry();
-  assert.deepEqual(registry.list().map(({ id }) => id), ['ascii']);
+  assert.deepEqual(registry.list().map(({ id }) => id), ['ascii', 'halftone']);
   assert.deepEqual(themes.map(({ id }) => id), ['terminal', 'ocean', 'neon', 'minimal']);
   assert.throws(() => registry.register(registry.get('ascii')), /already registered/);
   registry.register({ id: 'plain', description: 'Test non-ASCII renderer', validateOptions() {}, render({ config, palette }) { return `<svg xmlns="http://www.w3.org/2000/svg"><text fill="${palette.foreground}">${config.title}</text></svg>`; } });
