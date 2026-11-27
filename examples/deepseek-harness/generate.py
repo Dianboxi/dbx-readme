@@ -21,7 +21,7 @@ RADIUS_MAX = 0.46
 # How much of the dot's colour is lifted back as the dot gets smaller (dot-gain).
 GAIN_FLOOR, GAIN_SPAN = 0.32, 0.68
 # The approved banner uses a uniform lift, not the local v4 highlight treatment.
-DEFAULT_LIFT, DEFAULT_DOT_BRIGHTNESS = 0.0, 1.25
+DEFAULT_LIFT, DEFAULT_DOT_BRIGHTNESS = 0.0, 1.05
 
 
 def scene_layer(source, art_height=520, top=8):
@@ -170,17 +170,21 @@ def grain(img, amount=2.2, seed=3):
 
 
 def title(canvas):
-    eyebrow = ImageFont.truetype('consola.ttf', 20)
-    display = ImageFont.truetype('bahnschrift.ttf', 82)
-    display.set_variation_by_name('Bold')
-    tag = ImageFont.truetype('bahnschrift.ttf', 22)
-    items = (
-        ('>_ DSH', (85, 96), eyebrow, '#6fe0f2'),
-        ('DeepSeek', (84, 138), display, '#f2f8ff'),
-        ('Harness', (84, 224), display, '#8ec2ff'),
-        ('An agent harness for your terminal', (88, 336), tag, '#dae9f8'),
+    eyebrow = ImageFont.truetype(str(HERE / 'fonts' / 'SpaceGrotesk.ttf'), 20)
+    display = ImageFont.truetype(str(HERE / 'fonts' / 'Anton-Regular.ttf'), 82)
+    support = ImageFont.truetype(str(HERE / 'fonts' / 'SpaceGrotesk.ttf'), 15)
+    chinese = ImageFont.truetype(str(HERE / 'fonts' / 'GlowSansSC-Condensed-Bold.otf'), 26)
+    # Use the bottom of each glyph box to keep spacing independent of font ascenders.
+    lines = (
+        ('>_ DSH', 85, 106, eyebrow, '#6fe0f2'),
+        ('DeepSeek', 84, 226, display, '#f2f8ff'),
+        ('Harness', 84, 318, display, '#8ec2ff'),
+        ('为终端而生的智能体框架', 88, 364, chinese, '#dae9f8'),
+        ('AN AGENT HARNESS FOR YOUR TERMINAL', 88, 396, support, '#8fa9c8'),
     )
-    # A soft, cool shadow first: it separates the type from the dots without dulling it.
+    items = tuple((text, (x, bottom - font.getbbox(text)[3]), font, fill)
+                  for text, x, bottom, font, fill in lines)
+    # A soft, cool shadow separates the type from the dots without dulling it.
     shadow = Image.new('RGBA', canvas.size, (0, 0, 0, 0))
     pen = ImageDraw.Draw(shadow)
     for text, xy, font, _ in items:
@@ -189,13 +193,25 @@ def title(canvas):
     draw = ImageDraw.Draw(out)
     for text, xy, font, fill in items:
         draw.text(xy, text, font=font, fill=fill)
-    return out.convert('RGB')
+    pixels = np.array(out.convert('RGB'))
+    # Darken the last 60 pixels of each display line within its glyph coverage.
+    for text, xy, font, _ in items[1:3]:
+        mask = Image.new('L', canvas.size)
+        ImageDraw.Draw(mask).text(xy, text, font=font, fill=255)
+        left, top, right, bottom = mask.getbbox()
+        edge_start = max(left, right - 60)
+        coverage = np.asarray(mask.crop((edge_start, top, right, bottom)), dtype=float) / 255
+        t = np.linspace(0, 1, right - edge_start)
+        strength = 0.10 * t**2 * (3 - 2 * t)
+        region = pixels[top:bottom, edge_start:right]
+        region[:] = np.rint(region * (1 - coverage * strength)[..., None]).astype(np.uint8)
+    return Image.fromarray(pixels)
 
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument('--cell', type=int, default=9)
-    parser.add_argument('--glow', type=float, default=0.22)
+    parser.add_argument('--cell', type=int, default=6)
+    parser.add_argument('--glow', type=float, default=0.21)
     parser.add_argument('--gamma', type=float, default=1.18)
     parser.add_argument('--sat', type=float, default=1.23)
     parser.add_argument('--radius', type=float, default=RADIUS_MAX)

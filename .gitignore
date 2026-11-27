@@ -2,3 +2,6 @@ node_modules/
 dist/
 *.tgz
 .verification/
+_extract/
+asar_files.txt
+dsh-image-gen/

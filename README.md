@@ -17,7 +17,8 @@
 
 | 能力 | 当前状态 | 使用方式 |
 | --- | --- | --- |
-| ASCII 横幅 | **已可用**，唯一注册的 CLI preset | `--preset ascii`；输出两张 SVG，保留原生动画 |
+| ASCII 横幅 | **已可用**，注册的 CLI preset | `--preset ascii`；输出两张 SVG；`--export gif/apng` 出动图 |
+| Halftone 横幅 | **已可用**，注册的 CLI preset | `--preset halftone --source <仓库内 PNG>`；输出 PNG / APNG / GIF；`--web` 出 Canvas 运行时 |
 | 四套 ASCII 主题 | **已可用** | `terminal` / `ocean` / `neon` / `minimal`，支持自定义标题颜色 |
 | 中文 / 中英混排像素横幅 | **实验性、可复现样例**，未注册到 CLI，已发布版本里也没有 | 独立生成脚本；**不能使用 `--preset pixel`** |
 | 图片转 ASCII、正面遮罩动画 | **独立样例**，不是现有 CLI 配置选项 | [转换与遮罩说明](<examples/image-to-ascii/README.md>) |
@@ -64,6 +65,17 @@
   <source media="(prefers-color-scheme: light)" srcset="examples/gallery/ascii-minimal.light.svg">
   <img alt="ASCII minimal theme example" src="examples/gallery/ascii-minimal.light.svg">
 </picture>
+
+### ASCII · Earthrise 场景横幅（实验性）
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="examples/ascii-backdrop/earthrise.dark.svg">
+  <img alt="dbx-readme，左侧为标题，右侧的 ASCII 字符勾勒出月面上方的地球" src="examples/ascii-backdrop/earthrise.light.svg" width="960">
+</picture>
+
+取 [ascii.rest 官方 Earthrise](https://ascii.rest/earthrise/) 的一帧作为背景。左侧用等宽字体排标题，字符从文字后方的稀疏星点逐渐变成右侧的地球和月面。[深色 SVG](<examples/ascii-backdrop/earthrise.dark.svg>) · [浅色 SVG](<examples/ascii-backdrop/earthrise.light.svg>)
+
+这是独立样例。在仓库根目录执行 `node examples/ascii-backdrop/generate.mjs` 可复现，追加 `--check` 可校验生成结果。
 
 ### Pixel · 宽幅像素工坊（实验性）
 
@@ -234,7 +246,7 @@ node examples/generate-gallery.mjs
 以上是开发命令，不代表测试或 CI 已通过。[画廊脚本](<examples/generate-gallery.mjs>)与独立样例各有自己的产物；新 renderer 通过代码实现 `BannerPreset` 并由 `PresetRegistry.register()` 注册，不从 JSON 加载插件，详见[架构说明](<docs/architecture.md>)。
 
 - **研究**：[像素预设设计](<docs/pixel-preset-design.md>) · [工具组合调研与实测](<docs/pixel-toolchain-research.md>) · [pixelfx 画风与像素密度分析](<docs/pixelfx-art-direction-analysis.md>)。这些是设计与研究记录，不等于正式 CLI 功能清单。
-- **示例**：[图片转 ASCII 与遮罩动画](<examples/image-to-ascii/README.md>) · [像素工坊复现](<examples/pixel-game-vfx/README.md>) · [宽幅布局与验证](<examples/pixel-game-vfx/README.md#新版宽幅-readme-构图推荐>)。
+- **示例**：[图片转 ASCII 与遮罩动画](<examples/image-to-ascii/README.md>) · [像素工坊复现](<examples/pixel-game-vfx/README.md>) · [宽幅布局与验证](<examples/pixel-game-vfx/README.md#新版宽幅-readme-构图推荐>) · [Banner Studio（ASCII / halftone 实时编辑器）](<examples/halftone-editor/README.md>)。
 - **字体**：[固定 Fusion 字库、来源与覆盖范围](<examples/pixel-game-vfx/fonts/README.md>) · [OFL 1.1 全文](<examples/pixel-game-vfx/fonts/LICENSE-OFL.txt>)及其中列出的继承许可。
 - **维护**：[发布检查清单](<docs/releasing.md>)（版本、`npm pack` 清单、烟测、回滚与 provenance 边界）。
 - **技能**：[Agent 技能架构与触发边界](<docs/skills-architecture.md>)（`dbx-readme` / `dbx-topics` / `dbx-presentation` 的职责分工、触发规则与渐进披露预算；三个技能均已落盘）。
