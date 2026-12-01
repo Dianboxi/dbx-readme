@@ -165,7 +165,7 @@ function parseOptions(raw: Record<string, unknown>): SceneOptions {
   const source = raw.source;
   if (typeof source !== 'string' || source.length === 0) throw new Error('options.source is required.');
   if (!source.toLowerCase().endsWith('.png')) throw new Error('options.source must point to a .png inside the repository.');
-  if (path.isAbsolute(source) || source.includes('\\') || source.split('/').includes('..')) {
+  if (path.isAbsolute(source) || path.win32.isAbsolute(source) || source.includes('\\') || source.split('/').includes('..')) {
     throw new Error('options.source must be a relative path that stays inside the repository.');
   }
 
@@ -177,7 +177,7 @@ function parseOptions(raw: Record<string, unknown>): SceneOptions {
     if (!raw.sourceLight.toLowerCase().endsWith('.png')) {
       throw new Error('options.sourceLight must point to a .png inside the repository.');
     }
-    if (path.isAbsolute(raw.sourceLight) || raw.sourceLight.includes('\\') || raw.sourceLight.split('/').includes('..')) {
+    if (path.isAbsolute(raw.sourceLight) || path.win32.isAbsolute(raw.sourceLight) || raw.sourceLight.includes('\\') || raw.sourceLight.split('/').includes('..')) {
       throw new Error('options.sourceLight must be a relative path that stays inside the repository.');
     }
     sourceLight = raw.sourceLight;
