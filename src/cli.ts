@@ -1,5 +1,6 @@
 import { parseArgs } from 'node:util';
 import path from 'node:path';
+import { auditRepository, formatAudit } from './audit.js';
 import { DEFAULT_CONFIG, parseConfig, readConfigText } from './config.js';
 import { applyPlan, optionalText, readText, relativePath, rootDirectory, safePath } from './files.js';
 import { generateBanner } from './generate.js';
@@ -10,7 +11,7 @@ import {
   PRESENTATION_CONFIG, applyTopics, createGhRunner, detectRepository, formatPlan, parsePresentationConfig, planTopics, readMetadata,
 } from './topics.js';
 
-export const VERSION = '0.3.0';
+export const VERSION = '0.4.0';
 const HELP = `dbx ${VERSION} — config-driven README banners and repository presentation
 
 Usage:
@@ -18,6 +19,7 @@ Usage:
   dbx generate [--readme README.md] [--check]
   dbx presets [--json]
   dbx themes [--json]
+  dbx audit [--strict] [--json]
   dbx topics get|plan|apply [--repo OWNER/NAME] [--yes]
 
 Global options:
@@ -44,6 +46,10 @@ generate options:
   --export FORMAT     Override the primary README format for this run
   --web               Also write runtime atlas, player, and banner.embed.html
 
+audit options:
+  --strict            Exit 1 on warnings as well as errors
+  --json              Machine-readable findings and summary
+
 topics options:
   get                 Show the current description and topics
   plan                Diff presentation.config.json against the repository (read-only)
@@ -68,7 +74,7 @@ export async function runCli(args: string[], io: CliIO = { out: console.log, err
         theme: { type: 'string' }, art: { type: 'string' }, effect: { type: 'string' }, export: { type: 'string' },
         source: { type: 'string' },
         force: { type: 'boolean' }, readme: { type: 'string' }, check: { type: 'boolean' }, web: { type: 'boolean' },
-        repo: { type: 'string' }, yes: { type: 'boolean' },
+        repo: { type: 'string' }, yes: { type: 'boolean' }, strict: { type: 'boolean' },
       },
     });
     if (values.help) { io.out(HELP); return 0; }
@@ -78,7 +84,7 @@ export async function runCli(args: string[], io: CliIO = { out: console.log, err
       throw new Error('No command given. Run dbx --help.');
     }
     const command = positionals[0] ?? '';
-    if (!['init', 'generate', 'presets', 'themes', 'topics'].includes(command)) throw new Error(`Unknown command "${command}". Run dbx --help.`);
+    if (!['init', 'generate', 'presets', 'themes', 'audit', 'topics'].includes(command)) throw new Error(`Unknown command "${command}". Run dbx --help.`);
     if (command === 'topics') {
       const sub = positionals[1];
       if (positionals.length !== 2 || !['get', 'plan', 'apply'].includes(sub ?? '')) {
@@ -91,6 +97,7 @@ export async function runCli(args: string[], io: CliIO = { out: console.log, err
     const perCommand: Record<string, string[]> = {
       init: ['cwd', 'config', 'title', 'tagline', 'preset', 'theme', 'art', 'effect', 'export', 'source', 'force'],
       generate: ['cwd', 'config', 'readme', 'check', 'export', 'web'],
+      audit: ['cwd', 'strict'],
       topics: ['cwd', 'config', 'repo', 'yes'],
       presets: [],
       themes: [],
@@ -100,6 +107,12 @@ export async function runCli(args: string[], io: CliIO = { out: console.log, err
       if (!allowed.has(key)) throw new Error(`--${key} is not supported by ${command}.`);
     }
     const registry = createRegistry();
+    if (command === 'audit') {
+      const root = await rootDirectory(values.cwd ?? process.cwd());
+      const report = await auditRepository(root, { strict: values.strict === true });
+      io.out(values.json ? JSON.stringify(report, null, 2) : formatAudit(report));
+      return report.ok ? 0 : 1;
+    }
     if (command === 'topics') {
       const sub = positionals[1] ?? '';
       const target = path.resolve(values.cwd ?? process.cwd());

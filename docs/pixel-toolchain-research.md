@@ -25,7 +25,7 @@
 | [claude-pxl / pxl](https://github.com/crsolver/claude-pxl) | `.px.js` 定义 sprite、scene、layer、遮罩、调色板、位图文字与帧动画；输出 PNG/GIF/精灵表 JSON | 首选本地 AssetGenerator；本次已实测 | 零运行时依赖，源码运行需要 Node >=22.18；代码作者仍要看图迭代。不是训练好的像素画模型。MIT |
 | [pixelwright](https://github.com/m4bwav/pixelwright) | 真实网格恢复、透明背景、palette lock、轮廓/杂点清理；按区域动画，输出 outside-mask 等校验 | 导入规范化 + Animator + QA | Python + NumPy + Pillow；不负责凭语义创造新原画。项目较新，采用前需用自有素材建立基准。MIT |
 | [pixel-art-studio](https://github.com/Gamezxz/pixel-art-studio) | Python/Pillow 形状、图层、帧、描边、Bayer、mask、PNG/GIF/表格导出；pixelpipe 清理输入 | pxl 的 Python 替代路线 | 没必要和 pxl 同时作为必装依赖。需要代理执行看图→批评→修正。MIT |
-| [generating-dot-assets](https://github.com/abagames/agentic-gamedev-skills/tree/main/.agents/skills/generating-dot-assets) | 主机图像模型生成孤立物体，之后 cutout / pixelize / fit / validate | 可选图片素材提供者 | **需要 image_gen 或等价模型 + ImageMagick**；不是独立离线生图器。本会话无此模型，没有假装执行。MIT collection |
+| [generating-dot-assets](https://github.com/abagames/agentic-gamedev-skills/tree/main/.agents/skills/generating-dot-assets) | 主机图像模型生成孤立物体，之后 cutout / pixelize / fit / validate | 可选图片素材提供者 | **需要 image_gen 或等价模型 + ImageMagick**；不是独立离线生图器。当前环境没有该模型，没有假装执行。MIT collection |
 | [dsh-aseprite-skill](https://github.com/Ral6224/dsh-aseprite-skill) | 写 Lua，用真实 Aseprite 批量绘制、保存可编辑源、PNG/精灵表 | 可选美术工作站 / 导出适配器 | 需要实际 Aseprite 二进制；Skill 的 MIT 不等于 Aseprite 商业程序免费或同许可证 |
 | [Layer pixel-art skill](https://github.com/layerai/skills) | 调用 Layer 平台模型创作/编辑像素素材 | 可选远程 AssetProvider | 需 Layer MCP、OAuth 与可用额度；增加授权、费用和服务依赖。不是当前本地默认路线 |
 
@@ -37,7 +37,7 @@
 - [dot-assets SKILL](https://github.com/abagames/agentic-gamedev-skills/blob/main/.agents/skills/generating-dot-assets/SKILL.md)、[像素化脚本](https://github.com/abagames/agentic-gamedev-skills/blob/main/.agents/skills/generating-dot-assets/scripts/pixelize.mjs)。
 - [Aseprite SKILL](https://github.com/Ral6224/dsh-aseprite-skill/blob/main/SKILL.md)、[实际 Lua 示例](https://github.com/Ral6224/dsh-aseprite-skill/blob/main/scripts/minimal-example.lua)。
 
-本轮做过 skills CLI 搜索与作者仓库核验，没有自动安装这些 Skill。安装数、星标只能反映部分采用情况，不能替代代码和作品验证。尤其不把一个热门“建议型 Skill”等同于可执行生成器。
+调研期间做过 skills CLI 搜索与作者仓库核验，没有自动安装这些 Skill。安装数、星标只能反映部分采用情况，不能替代代码和作品验证。尤其不把一个热门“建议型 Skill”等同于可执行生成器。
 
 ## 3. 处理与导出工具，不必全部采用
 
@@ -53,7 +53,7 @@
 
 接口证据：[Pixelbolt 编码源码](https://github.com/skulitom/Pixelbolt/blob/main/src/png.js)、[画布限制](https://github.com/skulitom/Pixelbolt/blob/main/src/core.js)、[Sharp 输出](https://sharp.pixelplumbing.com/api-output/)、[Sharp resize](https://sharp.pixelplumbing.com/api-resize/)、[image-q API](https://github.com/ibezkrovnyi/image-quantization/blob/main/packages/image-q/API-README.md)、[LibreSprite CLI 源码](https://github.com/LibreSprite/LibreSprite/blob/master/src/app/app_options.cpp)。
 
-除下节三个组件外，其余工具本轮主要是文档/源码核实，**没有宣称全部安装或运行测试**。Pixelbolt 测的是固定的 current-main 提交，不把它的新行为一概归给 npm 已发布的 `0.11.0`。
+除下节三个组件外，其余工具在调研期间主要是文档/源码核实，**没有宣称全部安装或运行测试**。Pixelbolt 测的是固定的 current-main 提交，不把它的新行为一概归给 npm 已发布的 `0.11.0`。
 
 ## 4. 实际跑通的样张
 

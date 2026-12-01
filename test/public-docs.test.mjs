@@ -16,7 +16,7 @@ async function markdownFiles(directory) {
 }
 
 function links(source) {
-  const prose = source.replace(/^(`{3,}|~{3,})[^\n]*\n[\s\S]*?^\1[^\n]*$/gm, '');
+  const prose = source.replace(/^[ \t]*(`{3,}|~{3,})[^\n]*\n[\s\S]*?^[ \t]*\1[^\n]*$/gm, '');
   return [
     ...Array.from(prose.matchAll(/!?\[[^\]]*\]\(\s*(?:<([^>]+)>|([^\s)]+))/g), (m) => m[1] ?? m[2]),
     ...Array.from(prose.matchAll(/\b(?:src|srcset|href)\s*=\s*["']([^"']+)["']/g), (m) => m[1].split(/\s/)[0]),

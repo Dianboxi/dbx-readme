@@ -1,26 +1,42 @@
 ---
 name: dbx-readme
 description: >-
-  用 JSON 配置为指定仓库生成浅色 / 深色成对的 README 横幅：`ascii` / `halftone` preset、独立主题（terminal / ocean / neon / minimal）、可选内置 art 与动画（SVG / PNG / APNG / GIF），并可按明确授权写入 README 受管块。
-  Use when a user wants a README banner or header image — 生成、修改、重新生成或校验横幅 / 头图 / 封面，
-  an ASCII art banner, an SVG banner with a dark-mode variant, or to make a repository README look better with a banner.
+  生成、校验和整理 README：用 JSON 配置生成浅色 / 深色成对的横幅（`ascii` / `halftone`
+  preset、terminal / ocean / neon / minimal 主题、可选内置 art 与动画），并可按明确授权编写中文优先的
+  README 正文、维护 `README.<lang>.md` 多语言版本与顶部语言条。适用于"给仓库加横幅 / 头图"、
+  "帮我写 README"、"README 太乱整理一下"、"加英文版 README"、"统一 README 风格"这类请求。
+  Use when a user wants a README banner or header image, wants to write or restructure a README,
+  or needs multilingual README files and a language switcher.
+  Not for GitHub description or topics (use dbx-topics), and not for auditing docs/folder structure
+  (use dbx-audit). For several presentation surfaces at once, use dbx-presentation.
 license: MIT
 compatibility: 需要 Node.js 22 或更高版本；只有使用 GitHub 标签的 npx 入口时才额外需要 git 与网络。
 metadata:
   author: Dianboxi 电波系
-  version: "0.3.0"
+  version: "0.4.0"
   repository: https://github.com/Dianboxi/dbx-readme
 ---
 
 # dbx-readme
 
-用本地 CLI 生成双主题 SVG；仅在用户明确要求插入 / 更新横幅时编辑 README。配置和具体限制见 [configuration reference](<references/configuration.md>)，不要凭记忆发明 CLI 标志或配置字段。
+负责 README 的三件事：**横幅**（本地 CLI 生成双主题 SVG）、**正文**（结构、语气与可读性）、**多语言版本**（中文默认 + 语言条）。横幅参数见 [configuration reference](<references/configuration.md>)，正文与语言规范见 [README standard](<references/readme-standard.md>)；不要凭记忆发明 CLI 标志或配置字段。
+
+## 先确认是哪一种 README 工作
+
+| 用户说 | 工作面 | 走哪里 |
+| --- | --- | --- |
+| 加横幅 / 换主题 / 深色浅色 / 头图 | 横幅 | 下文第 1–4 节 |
+| 写 README / 整理正文 / 统一风格 | 正文 | 第 5 节与 README standard |
+| 加英文版 / 语言条 / 多语言 | 多语言 | 第 5 节与 README standard |
+| 以上多个一起 | 多个面 | 先列计划，按授权逐项做 |
+
+只做横幅的任务不要顺带改正文；只改正文的任务不要重新生成横幅。
 
 ## 先确认操作范围
 
 1. **确定目标仓库的绝对路径。** 用户的项目仓库与 dbx-readme 工具源码目录可能不同。读取当前工作目录并核对目标项目的 README / 项目元数据；skill 所在目录、工具 checkout、终端默认目录都不自动等于目标。
 2. 如果对目标有歧义，先问用户；不要因为当前目录恰好是 dbx-readme 就给工具本身加横幅。只有用户明确选择工具仓库作为目标时才在其中生成配置和图片。
-3. 明确是“只生成资源 / 预览片段”，还是“插入 / 更新指定 README”。**没有明确 README 编辑请求，就绝不传 `--readme`，也不通过其他文件编辑工具代写 README。** 确认文件名，不能自动改写所有语言版本或所有目录下的 README。
+3. 明确是“只生成资源 / 预览片段”，还是“插入 / 更新指定 README”。**没有明确 README 编辑请求，就绝不传 `--readme`，也不通过其他文件编辑工具代写 README。** 正文编辑同样是写操作：只有用户明确要求写 / 改 README 正文时才进入第 5 节。确认文件名，不能自动改写所有语言版本或所有目录下的 README。
 4. **只描述结果、未指名载体的请求不算 README 编辑授权。** 例如“弄得像样点”“让仓库好看一些”“太素了”这类说法，默认按“只生成资源”处理：先用 `generate`（不带 `--readme`）产出资源，给出插入方案（受管块将插到哪个位置、会替换什么、影响哪几行），再询问是否插入；拿到明确答复后才执行第 3 步。反之，“加到 README 顶部”“换掉现有横幅”属于明确授权。
 5. 检查已存在的配置、图片、受管块及相关未提交变更。保留无关修改；不要 reset、clean、删除旧资源或替换用户其他文档。已有配置先读取并复用，覆盖需要额外确认，不要习惯性加 `--force`。
 
@@ -116,6 +132,17 @@ node "/absolute/path/dbx-readme/bin/dbx.mjs" generate --cwd "/absolute/path/targ
 - 需要机器可读结果时使用 `generate --json`；可用元数据通过 `presets --json`、`themes --json` 查看。
 - 路径越界、符号链接或硬链接保护报错时，确认用户目标并选择根目录内的安全普通文件；现有文件的硬链接数 `nlink > 1` 会被拒绝。不关闭防护、不把文件搬到根外“绕过”。
 
+## 编写与整理 README 正文
+
+只有用户明确要求写 / 改 README 正文或语言版本时使用本节。结构、语气与检查项见 [README standard](<references/readme-standard.md>)。
+
+1. 先读现有 `README.md` 与所有 `README.<lang>.md`，记录语言条位置、章节结构、横幅受管块；把用户已有的未提交改动当作背景，不要覆盖。
+2. 判断请求是：补一节、重写某一节、整篇重构，还是新增语言版本。整篇重构先给章节大纲与改动摘要，得到确认再写；小修（错别字、死链、语言条）可以直接做，但要在交付说明里列出。
+3. 按 README standard 的结构与写作规则改：中文默认；语言条固定在横幅之后、H1 之前，只列真实存在的文件；第一段不依赖对话语境；命令可复制；截图必须有自包含图注。
+4. 修改时保留受管块和无关段落；新增语言版本从默认版本复制结构再翻译，不要另写一份结构不同的文档；无法同步的旧翻译宁可删除并在语言条移除。
+5. 完成后检查：所有仓库内相对链接可解析、图片都被正文引用、语言条无死链、版本号与 `package.json` 一致。可运行 `dbx audit --cwd <target> --json` 复核 README 语言条与断链（审计规则由 `dbx-audit` 负责）。
+6. 交付说明列出改了哪些文件、哪些章节、是否新增语言版本；没有授权的正文改动明确说“未修改 README 正文”。
+
 ## 命令与文件安全
 
 - 所有执行调用显式设置正确工作目录，并传入目标 `--cwd`；不要依赖 agent 运行时的默认目录。
@@ -126,4 +153,4 @@ node "/absolute/path/dbx-readme/bin/dbx.mjs" generate --cwd "/absolute/path/targ
 
 ## 交付说明
 
-简短报告：目标仓库、采用的 preset / theme / 标题、生成的资产、是否修改 README 及其位置、实际执行的检查结果。没有 README 授权时明确说“未修改 README”，并可返回生成片段供用户选择。列出仍需用户确认的字形替代、超长标题或查看器兼容性问题；不要声称未执行的测试已通过。
+简短报告：目标仓库、采用的 preset / theme / 标题、生成的资产、是否修改 README 及其位置、是否改动正文或语言版本、实际执行的检查结果。没有 README 授权时明确说“未修改 README”，并可返回生成片段供用户选择。列出仍需用户确认的字形替代、超长标题、语言条缺项或查看器兼容性问题；不要声称未执行的测试已通过。

@@ -9,6 +9,8 @@ export function createRegistry(): PresetRegistry {
 export { PresetRegistry } from './registry.js';
 export { asciiPreset } from './presets/ascii.js';
 export { halftonePreset } from './presets/halftone.js';
+export { auditRepository, formatAudit } from './audit.js';
+export type { AuditCategory, AuditFinding, AuditOptions, AuditReport, AuditSeverity, AuditSummary } from './audit.js';
 export { generateBanner } from './generate.js';
 export { parseConfig, readConfigText } from './config.js';
 export { getTheme, themes } from './themes.js';

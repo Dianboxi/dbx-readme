@@ -7,7 +7,7 @@
 
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
@@ -15,8 +15,11 @@ import { grade, loadEvals, MANAGED_START, MANAGED_END } from '../evals/grade.mjs
 import { runReference } from '../evals/reference-run.mjs';
 
 const REPO = path.resolve(import.meta.dirname, '..');
-const SKILL_DIR = path.join(REPO, 'skills', 'dbx-readme');
-const SKILL_MD = path.join(SKILL_DIR, 'SKILL.md');
+const SKILLS_DIR = path.join(REPO, 'skills');
+const SKILL_NAMES = readdirSync(SKILLS_DIR, { withFileTypes: true })
+  .filter((entry) => entry.isDirectory())
+  .map((entry) => entry.name)
+  .sort();
 const CLI = path.join(REPO, 'bin', 'dbx.mjs');
 
 const tmpRoots = [];
@@ -81,36 +84,41 @@ function parseFrontmatter(source) {
   return { data, body: source.slice(end + 5) };
 }
 
-test('SKILL.md follows the Agent Skills contract', () => {
-  const source = readFileSync(SKILL_MD, 'utf8');
-  const { data, body } = parseFrontmatter(source);
-
-  // name: lowercase alnum + hyphens, must equal the parent directory, ≤64 chars.
-  assert.match(data.name, /^[a-z0-9]+(-[a-z0-9]+)*$/, 'name must be lowercase-hyphenated');
-  assert.ok(data.name.length <= 64, 'name must be at most 64 characters');
-  assert.equal(data.name, path.basename(SKILL_DIR), 'name must match its parent directory');
-
-  // description: what it does + when to use it, 1–1024 chars.
-  assert.equal(typeof data.description, 'string');
-  assert.ok(data.description.length >= 1 && data.description.length <= 1024, 'description must be 1–1024 characters');
-  assert.match(data.description, /README/, 'description should carry the core trigger keyword');
-
-  assert.ok(data.license, 'license is declared');
-  assert.ok(data.compatibility && data.compatibility.length <= 500, 'compatibility is declared and ≤500 chars');
-  assert.equal(data.metadata.author, 'Dianboxi 电波系');
-  assert.match(data.metadata.version, /^\d+\.\d+\.\d+$/);
-
+test('every SKILL.md follows the Agent Skills contract', () => {
   // A version bump has to land here too, or the published skill metadata drifts.
   const pkg = JSON.parse(readFileSync(path.join(REPO, 'package.json'), 'utf8'));
-  assert.equal(data.metadata.version, pkg.version, 'skill metadata version must match package.json');
 
-  // Body is loaded whole on activation: keep it small, references one level deep.
-  const bodyLines = body.trim().split('\n').length;
-  assert.ok(bodyLines <= 500, `SKILL.md body should stay under 500 lines (currently ${bodyLines})`);
-  assert.ok(statSync(SKILL_MD).size < 24_000, 'SKILL.md should stay well under the context budget');
+  for (const skillName of SKILL_NAMES) {
+    const skillDir = path.join(SKILLS_DIR, skillName);
+    const skillMd = path.join(skillDir, 'SKILL.md');
+    assert.ok(existsSync(skillMd), `${skillName} must have a SKILL.md`);
+    const source = readFileSync(skillMd, 'utf8');
+    const { data, body } = parseFrontmatter(source);
 
-  for (const link of body.matchAll(/\(<?(references\/[\w./-]+\.md)>?\)/g)) {
-    assert.ok(existsSync(path.join(SKILL_DIR, link[1])), `referenced file exists: ${link[1]}`);
+    // name: lowercase alnum + hyphens, must equal the parent directory, ≤64 chars.
+    assert.match(data.name, /^[a-z0-9]+(-[a-z0-9]+)*$/, `${skillName}: name must be lowercase-hyphenated`);
+    assert.ok(data.name.length <= 64, `${skillName}: name must be at most 64 characters`);
+    assert.equal(data.name, path.basename(skillDir), `${skillName}: name must match its parent directory`);
+
+    // description: what it does + when to use it, 1–1024 chars.
+    assert.equal(typeof data.description, 'string');
+    assert.ok(data.description.length >= 1 && data.description.length <= 1024, `${skillName}: description must be 1–1024 characters`);
+    assert.match(data.description, /README/, `${skillName}: description should carry the core trigger keyword`);
+
+    assert.ok(data.license, `${skillName}: license is declared`);
+    assert.ok(data.compatibility && data.compatibility.length <= 500, `${skillName}: compatibility is declared and ≤500 chars`);
+    assert.equal(data.metadata.author, 'Dianboxi 电波系');
+    assert.match(data.metadata.version, /^\d+\.\d+\.\d+$/);
+    assert.equal(data.metadata.version, pkg.version, `${skillName}: skill metadata version must match package.json`);
+
+    // Body is loaded whole on activation: keep it small, references one level deep.
+    const bodyLines = body.trim().split('\n').length;
+    assert.ok(bodyLines <= 500, `${skillName}: SKILL.md body should stay under 500 lines (currently ${bodyLines})`);
+    assert.ok(statSync(skillMd).size < 24_000, `${skillName}: SKILL.md should stay well under the context budget`);
+
+    for (const link of body.matchAll(/\(<?(references\/[\w./-]+\.md)>?\)/g)) {
+      assert.ok(existsSync(path.join(skillDir, link[1])), `${skillName}: referenced file exists: ${link[1]}`);
+    }
   }
 });
 

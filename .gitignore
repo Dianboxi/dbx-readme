@@ -5,3 +5,6 @@ dist/
 _extract/
 asar_files.txt
 dsh-image-gen/
+__pycache__/
+*.pyc
+.audit-report.json

@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "description": "配置驱动的 README 横幅与仓库展示工具：多语言 README、GitHub description/topics、公开文档审计，附可移植 Agent Skills。",
+  "topics": [
+    "readme",
+    "banner",
+    "svg",
+    "github",
+    "agent-skills",
+    "documentation",
+    "audit",
+    "typescript"
+  ]
+}

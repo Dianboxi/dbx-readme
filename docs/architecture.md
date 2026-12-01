@@ -2,7 +2,7 @@
 
 ## 产品与范围
 
-dbx-readme 是 Node.js >=22 / TypeScript / ESM 的本地 CLI 与可编程渲染基础设施。目标是把仓库中的 JSON 配置转为可提交的浅色、深色横幅资产（SVG / PNG / APNG / GIF，可选 Canvas 运行时），并在用户明确指定时维护 README 中的一小块嵌入标记。当前版本为 `0.3.0`（`main`；首个公开版本为 `v0.1.0`，最近可用的固定标签为 `v0.2.2`），仓库为 [Dianboxi/dbx-readme](https://github.com/Dianboxi/dbx-readme)。
+dbx-readme 是 Node.js >=22 / TypeScript / ESM 的本地 CLI 与可编程渲染基础设施。目标是把仓库中的 JSON 配置转为可提交的浅色、深色横幅资产（SVG / PNG / APNG / GIF，可选 Canvas 运行时），在用户明确指定时维护 README 中的一小块嵌入标记，并通过可移植技能覆盖 README 正文与多语言、GitHub description/topics、公开文档与目录审计。当前版本为 `0.4.0`（`main`；首个公开版本为 `v0.1.0`，最近可用的固定标签为 `v0.2.2`），仓库为 [Dianboxi/dbx-readme](https://github.com/Dianboxi/dbx-readme)。
 
 `ascii` 与 `halftone` 是两个已注册的 **renderer preset**；`terminal`、`ocean`、`neon`、`minimal` 是独立 **theme**。新增渲染器不需要把所有样式硬塞入 ASCII 的选项。
 
@@ -34,15 +34,16 @@ JSON configuration -> common validation -> preset / theme lookup
 
 | 层 | 责任 | 明确不负责 |
 | --- | --- | --- |
-| CLI | 解析 `init` / `generate` / `presets` / `themes` 和显式文件操作意图 | 默认修改所有 README、执行 git 发布 |
+| CLI | 解析 `init` / `generate` / `presets` / `themes` / `topics` / `audit` 和显式文件操作意图 | 默认修改所有 README、执行 git 发布 |
 | 配置 | JSON 解析、通用字段与版本验证、归一化 `options` | 动态 import、执行 JS 配置 |
 | Registry | 按 id 注册、查找、列举 `BannerPreset` | 从用户 JSON 安装插件、隔离不可信代码 |
 | Theme | 提供 light / dark 的 foreground、background、colors | 字体、布局与 preset 特有校验 |
 | Preset | 校验自己的 `options`，接收上下文，返回 SVG | 自行决定 README 插入与目标路径 |
 | 文件与 README 编排 | 安全路径、固定产物名、相对 URL、受管块、检查模式 | 把远程 SVG 当作可直接执行 / 注入的输入 |
-| Skill | 确认目标仓库、主题、README 授权，调用相同 CLI | 扩大文件权限、自动提交或发布 |
+| Audit | 只读扫描根目录、docs、图片引用、README 语言条与临时产物，输出结构化发现 | 自动移动 / 删除 / 改写文件、判断商业机密 |
+| Skill | 确认目标仓库、主题、README 授权，调用相同 CLI；审计只读，整理逐项授权 | 扩大文件权限、自动提交或发布 |
 
-通用配置与类型见 [配置实现](<../src/config.ts>)、[公开类型](<../src/types.ts>)；注册表和调色板见 [registry](<../src/registry.ts>)、[themes](<../src/themes.ts>)。仓库元数据（description / topics）见 [topics](<../src/topics.ts>)：解析 `presentation.config.json`、算出 `add`/`remove`/`unchanged` 计划，再由 `gh repo edit` 落地。ASCII renderer 使用精确锁定的 `ascii.rest@0.4.0`；依赖声明与构建入口见 [package.json](<../package.json>)。
+通用配置与类型见 [配置实现](<../src/config.ts>)、[公开类型](<../src/types.ts>)；注册表和调色板见 [registry](<../src/registry.ts>)、[themes](<../src/themes.ts>)。仓库元数据（description / topics）见 [topics](<../src/topics.ts>)：解析 `presentation.config.json`、算出 `add`/`remove`/`unchanged` 计划，再由 `gh repo edit` 落地。公开文档与目录审计见 [audit](<../src/audit.ts>)：只读扫描并输出 `AuditReport`，不直接修改文件。ASCII renderer 使用精确锁定的 `ascii.rest@0.4.0`；依赖声明与构建入口见 [package.json](<../package.json>)。
 
 ## 核心接口与扩展
 
@@ -88,7 +89,8 @@ registry.register(myPreset); // myPreset implements BannerPreset
 | `generate --check` | 相同的配置与路径校验 | 比较全部产物字节，不写文件 | 缺失、过期或无效输入以非零退出 |
 | `generate --check --readme PATH` | 与上行相同，并显式指定 README | 同时比较该 README 受管块，不写文件 | README 或产物与预期不一致时失败 |
 | `presets` / `themes` | CLI 可运行 | 只输出元数据，可 `--json` | 不修改项目 |
-| 安装 skill | 用户授权安装说明 | 标准 skills 路径下的操作指南 | 不自动生成横幅、不自动授权 README 编辑 |
+| `audit` | CLI 可运行，目标根目录可读 | 只读扫描并输出报告；`--strict` 让 warning 也非零退出 | 不移动、删除、改写任何文件 |
+| 安装 skill | 用户授权安装说明 | 标准 skills 路径下的操作指南 | 不自动生成横幅、不自动授权 README 编辑或文件整理 |
 
 本地 CLI 没有额外的应用角色体系：调用者拥有其操作系统账户的文件权限。`--readme` 是防止意外编辑的显式意图门槛，不是防御恶意调用者的身份鉴权。
 
@@ -120,11 +122,16 @@ registry.register(myPreset); // myPreset implements BannerPreset
 - [package.json](<../package.json>) 声明 `npm run build`、`npm run check`、`npm test`；这里记录的是验证入口，不声称它们已经通过，也不虚构 CI 状态。
 - 发布检查应覆盖：无 README 参数不编辑 README；init 只写配置且不静默覆盖；浅 / 深产物与嵌入；根外 / symlink / 硬链接拒绝；编码与 HTML 转义；非法 glyph / 配置拒绝；缺失或过期产物的 `--check` 无写入；registry 扩展与重复 id 拒绝。这里是需核对的契约，不是测试覆盖率报告。
 
+## 名称与范围
+
+包名 `dbx-readme` 是项目从 README 横幅起步时的历史名称；当前范围已扩展到 README 正文与多语言、GitHub description/topics、公开文档审计和展示编排。短期内保留包名、GitHub 仓库名和技能安装路径，避免破坏 `npx dbx-readme`、既有标签和外部引用。若未来迁移到更中性的 `dbx-repo`，应在同一个发布节点同步更新 npm 包名、仓库地址、文档链接和技能安装命令，并把旧 npm 包标记 deprecated 保留一个版本。`dbx` 这个 CLI 命令不随包名变化。
+
 ## Related Documents
 
 - [README](<../README.md>)：安装、CLI、示例与使用边界。
 - [SKILL.md](<../skills/dbx-readme/SKILL.md>)：可移植 agent 操作流程与授权边界。
-- [Agent 技能架构](<skills-architecture.md>)：技能分工、触发边界，以及 `dbx-topics` / 编排技能的设计草案。
+- [Agent 技能架构](<skills-architecture.md>)：四个技能的分工、触发边界与 CLI 契约。
+- [公开仓库规范](<repository-standard.md>)：README、description、docs、目录与审计的统一标准。
 - [配置参考](<../skills/dbx-readme/references/configuration.md>)：配置字段、ASCII 选项、长度与路径契约。
 - [THIRD_PARTY_NOTICES.md](<../THIRD_PARTY_NOTICES.md>)：上游归属、MIT 许可与商标注意事项。
 - [LICENSE](<../LICENSE>)：本项目许可。

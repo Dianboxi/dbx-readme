@@ -1,10 +1,10 @@
 # 仓库展示工具：产品边界与仓库组织建议
 
-> 研究与设计提案，2026-11-05。不是已实现功能说明。本轮不迁移代码、不创建仓库、不更名、不提交或推送。
+> 研究与设计提案，2026-11-05。部分建议已在 `0.4.0` 落地；未落地部分保留为后续方向，不代表当前已实现。
 
 ## 1. 新的产品范围
 
-用户已明确：计划创建/优化项目仓库的 README、GitHub description 和 Topics；README banner 生成器是其中一个组件。这里的 tag 按 GitHub Topics 理解，不涉及 Git 版本标签。
+产品覆盖项目仓库的 README（含横幅与正文）、GitHub description、Topics，以及公开文档与目录审计；README banner 生成器是其中一个组件。这里的 tag 按 GitHub Topics 理解，不涉及 Git 版本标签。
 
 因此产品应定位为**仓库信息表达与展示工具**，而不是只生成横幅，也不是代替正式技术文档、代码审计或发布管理的万能 agent。ABWorks 是已知母品牌；母品牌战略、人格及商业目标尚未最终确认，不应据此虚构定位或擅自定名。
 
@@ -30,7 +30,7 @@
 - [readme-md-generator](https://github.com/kefranabg/readme-md-generator) 在同一个 npm CLI 项目内组织项目资料读取、交互问答、EJS 模板和文件写入。其已查主流程将 package.json/git 信息作为 README 输入，并没有证实提供 GitHub description/Topics 回写；不能把“读取描述”当作“优化并更新描述”。同样，readme-ai 的已查 metadata 模块读取 description/topics，不能据此宣称它实现了远端更新。
 - [Agent Skills 规范](https://agentskills.io/specification) 将 Skill 定义为包含必要说明及可选 scripts / references / assets 的目录，并采用渐进加载。Skill 适合承载任务理解、流程和质量约束；不需要把完整渲染逻辑、长篇参考和全部模板塞入主说明。[Vercel Skills CLI 文档](https://github.com/vercel-labs/skills/blob/main/docs/commands.md) 支持同一仓库多次指定 `--skill` 安装不同 Skill；这是客户端能力，不是规范要求必须采用某种仓库布局。
 - [GitHub 更新仓库接口](https://docs.github.com/en/rest/repos/repos#update-a-repository) 与 [Topics 接口](https://docs.github.com/en/rest/repos/repos#replace-all-repository-topics) 是不同操作。Topics 的 PUT 替换整个集合，空数组会清空；精细令牌的这些写操作要求相应的 Administration write 权限。
-- [gh repo edit](https://cli.github.com/manual/gh_repo_edit) 已提供 description、add-topic、remove-topic 等入口。第一版可以复用用户已授权的 GitHub CLI，不必先开发登录系统或 MCP 服务。
+- [gh repo edit](https://cli.github.com/manual/gh_repo_edit) 已提供 description、add-topic、remove-topic 等入口。首版可以复用用户已授权的 GitHub CLI，不必先开发登录系统或 MCP 服务。
 
 没有证据表明“合仓”必然提高曝光或“多仓”必然提高复用；这里的选择依据是当前项目阶段、共享上下文与维护成本。
 
@@ -38,9 +38,9 @@
 
 现有 `src/generate.ts` 的 `generateBanner()` 接收配置与 registry，返回 SVG 资源和嵌入片段；文件应用由 CLI 编排。这是可保留的 renderer 边界，不应反向依赖未来 README 写作模块。
 
-现有 `skills/dbx-readme/SKILL.md` 负责目标确认、授权与同一 CLI 的调用；它不是 LLM SDK 或托管服务。这个方向仍然合适。
+现有 `skills/dbx-readme/SKILL.md` 负责目标确认、授权与同一 CLI 的调用；`skills/dbx-audit/SKILL.md` 负责只读审计与逐项授权的整理计划。它们不是 LLM SDK 或托管服务，这个方向仍然合适。
 
-现有接口还不能冒充完整视觉资源接口：`BannerPreset.render()` 返回 SVG 字符串，`GeneratedBanner.files` 是文本，文件名固定为 light / dark SVG。像素 PNG/APNG 目前是示例，不是已注册 preset。以后正式接入时，再升级为支持二进制、格式、主题和动静态变体的 artifact manifest，并保留旧 SVG 适配；不能只在 Skill 里宣布支持 pixel。
+现有接口已经分成两层：`BannerPreset.render()` 保留 SVG 字符串适配，`renderAssets()` 返回带格式、角色和变体的多资产清单，可承载 SVG、PNG、APNG、GIF 与 runtime 文件；`halftone` 已按这条路径注册，`ascii` 也可输出 SVG/PNG/GIF/APNG。`pixel` 仍是可复现样例、尚未注册为 preset；以后正式接入时应沿用现有 manifest，而不是只在 Skill 里宣布支持 pixel。
 
 ## 5. 推荐的内部架构
 
@@ -55,11 +55,13 @@ src/
   plan/         # 汇总变更、授权范围、状态核对与结果记录
   cli/          # 可供人和 agent 使用的相同入口
 skills/
-  repo-present/ # 暂定工作名称：总入口与按需参考
-  dbx-readme/# 保留：只做 banner 的专门入口
+  dbx-readme/       # README 横幅、正文与多语言
+  dbx-topics/       # description 与 topics
+  dbx-audit/        # 公开文档与目录审计
+  dbx-presentation/ # 多表面编排
 ```
 
-这只是建议目录，不表示现有路径已经移动。需要跨项目独立消费后，再把稳定接口提升为 packages，不因“将来可能扩展”提前拆包。
+这是 `0.4.0` 的实际技能目录；源码仍保持单包，等出现跨项目独立消费需求后再提升为 packages，不因“将来可能扩展”提前拆包。
 
 数据流：
 
@@ -104,7 +106,7 @@ skills/
 
 ### 第一阶段：验证新产品主流程
 
-在现有仓库增加总入口 Skill 和必要的事实/计划脚本，复用当前 banner CLI。首先闭环：分析一个真实项目 → 生成 README 与 metadata 建议 → 可选横幅 → 审阅差异。先不迁移像素示例、不搭建账号服务。
+`0.4.0` 已加入总入口 Skill、`dbx-audit` 与 `dbx audit`，复用现有 banner CLI。当前闭环：分析一个真实项目 → 审计文档与目录 → 生成 README 与 metadata 建议 → 可选横幅 → 审阅差异。像素示例仍为独立样例，不搭建账号服务。
 
 ### 第二阶段：稳定模块边界
 

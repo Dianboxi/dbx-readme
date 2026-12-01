@@ -9,7 +9,7 @@
 
 [![CI](https://github.com/Dianboxi/dbx-readme/actions/workflows/ci.yml/badge.svg)](https://github.com/Dianboxi/dbx-readme/actions/workflows/ci.yml)
 
-用 JSON 配置在本地生成适合 README 的浅 / 深色横幅；需要时，再显式更新指定文档中的受管块。无需远程截图服务。
+用 JSON 配置在本地生成适合 README 的浅 / 深色横幅，并提供 README 正文、多语言、仓库简介/话题与公开文档审计的可移植技能；需要时，再显式更新指定文档中的受管块。无需远程截图服务。
 
 [预设预览](<#预设预览>) · [快速开始](<#快速开始>) · [配置与安全](<#配置与安全>) · [Agent skill](<#给-agent-使用>) · [开发与研究](<#开发与研究>) · [许可](<#许可与第三方>)
 
@@ -22,9 +22,11 @@
 | 四套 ASCII 主题 | **已可用** | `terminal` / `ocean` / `neon` / `minimal`，支持自定义标题颜色 |
 | 中文 / 中英混排像素横幅 | **实验性、可复现样例**，未注册到 CLI，已发布版本里也没有 | 独立生成脚本；**不能使用 `--preset pixel`** |
 | 图片转 ASCII、正面遮罩动画 | **独立样例**，不是现有 CLI 配置选项 | [转换与遮罩说明](<examples/image-to-ascii/README.md>) |
-| 仓库 description / topics | **已可用（`0.3.0`）**，需要本机已登录的 `gh` | `dbx topics get\|plan\|apply`；写入前先给计划、再要授权 |
+| 仓库 description / topics | **已可用（`0.4.0`）**，需要本机已登录的 `gh` | `dbx topics get\|plan\|apply`；写入前先给计划、再要授权 |
+| README 正文与多语言 | **已可用（`0.4.0`）**，由 `dbx-readme` 技能操作 | 中文默认；`README.en.md` 等语言版本与顶部语言条；需明确授权后编辑 |
+| 公开文档审计 | **已可用（`0.4.0`）**，本地只读 | `dbx audit --cwd <repo>`；检查根目录杂物、docs 对话残留、断链、孤立图片、语言条与临时产物 |
 
-`preset` 决定布局与渲染方式，`theme` 决定配色，两者不是一回事。本项目提供本地 CLI（README 横幅 + 仓库 description/topics）、程序化扩展接口和三个可移植 skill，不提供托管服务、GitHub Action 或 MCP 服务。
+`preset` 决定布局与渲染方式，`theme` 决定配色，两者不是一回事。本项目提供本地 CLI（README 横幅 + 仓库 description/topics + 公开文档审计）、程序化扩展接口和四个可移植 skill，不提供托管服务、GitHub Action 或 MCP 服务。
 
 由 [Dianboxi](https://github.com/Dianboxi) 维护，仓库为 [Dianboxi/dbx-readme](https://github.com/Dianboxi/dbx-readme)。本文展示当前仓库内容；固定标签 `v0.2.2` 的代码不因后续样例更新而改变。CLI 已发布到 npm（`dbx-readme`，固定版本安装见下）。
 
@@ -142,7 +144,7 @@ node bin/dbx.mjs generate --cwd "../my-project" --readme "README.md" --check
 
 ### 从 npm 运行
 
-npm 上已发布的最新版本是 `dbx-readme@0.2.2`，bin 名是 `dbx`（`main` 上的 `0.3.0` 新增了 `dbx topics`，尚未发布）：
+npm 上已发布的最新版本是 `dbx-readme@0.2.2`，bin 名是 `dbx`（`main` 上的 `0.4.0` 新增了 `dbx topics` 与 `dbx audit`，尚未发布）：
 
 ```sh
 npx --yes dbx-readme@0.2.2 --help
@@ -182,7 +184,19 @@ dbx topics plan  --cwd "../my-project" --json   # 算差异
 dbx topics apply --cwd "../my-project" --yes    # 用户确认计划后才执行
 ```
 
-目标元数据写在目标仓库的 `presentation.config.json`。`topics` 缺省表示保留现状（只应用 `remove` 里点名的标签），显式给出（含 `[]`）才覆盖整个标签集；`description` 缺省表示不改。限制与 GitHub 一致：标签为小写字母/数字/连字符、单个 ≤50 字符、总数 ≤20。
+目标元数据写在目标仓库的 `presentation.config.json`。`topics` 缺省表示保留现状（只应用 `remove` 里点名的标签），显式给出（含 `[]`）才覆盖整个标签集；`description` 缺省表示不改。限制与 GitHub 一致：标签为小写字母/数字/连字符、单个 ≤50 字符、总数 ≤20。description 默认中文优先，写法与候选提案见 [description 中文优先规范](<skills/dbx-topics/references/description-standard.md>)。
+
+### 公开文档审计
+
+`0.4.0` 起 CLI 可以只读审计仓库的公开文档与目录结构：
+
+```sh
+dbx audit --cwd "../my-project"           # 人类可读报告
+dbx audit --cwd "../my-project" --json    # 机器可读结果
+dbx audit --cwd "../my-project" --strict  # warning 也以非零退出，适合发布前门禁
+```
+
+审计覆盖根目录杂物、docs 中的对话残留与第二人称、本机绝对路径、断链、没有被正文引用的图片、README 语言条缺失/死链、临时产物等。它只给建议，不移动、不删除、不改写文件；整理动作需要用户逐项授权。完整标准见 [公开仓库规范](<docs/repository-standard.md>)。
 
 ## 配置与安全
 
@@ -224,13 +238,17 @@ dbx topics apply --cwd "../my-project" --yes    # 用户确认计划后才执行
 npx skills add Dianboxi/dbx-readme --skill dbx-readme
 ```
 
-同仓库还提供 `dbx-topics`（仓库简介与话题标签）与 `dbx-presentation`（多表面编排）：
+同仓库还提供三个技能：
+
+- `dbx-topics`：仓库 description（中文优先）与话题标签；
+- `dbx-audit`：README / docs / 目录的公开规范审计与整理计划；
+- `dbx-presentation`：多个展示面的统一编排。
 
 ```sh
-npx skills add Dianboxi/dbx-readme --skill dbx-topics --skill dbx-presentation
+npx skills add Dianboxi/dbx-readme --skill dbx-topics --skill dbx-audit --skill dbx-presentation
 ```
 
-安装 skill 不会自动生成横幅。请说明目标仓库、标题、主题，以及是否授权插入文档。默认流程先 `init` 后 `generate`，不自动编辑文档、不提交、不推送、不发布，保留无关改动。
+安装 skill 不会自动生成横幅或修改文档。请说明目标仓库、标题、主题，以及是否授权插入文档或整理文件。默认流程先 `init` 后 `generate`，审计只读，不自动编辑文档、不提交、不推送、不发布，保留无关改动。
 
 ## 开发与研究
 
@@ -249,7 +267,7 @@ node examples/generate-gallery.mjs
 - **示例**：[图片转 ASCII 与遮罩动画](<examples/image-to-ascii/README.md>) · [像素工坊复现](<examples/pixel-game-vfx/README.md>) · [宽幅布局与验证](<examples/pixel-game-vfx/README.md#新版宽幅-readme-构图推荐>) · [Banner Studio（ASCII / halftone 实时编辑器）](<examples/halftone-editor/README.md>)。
 - **字体**：[固定 Fusion 字库、来源与覆盖范围](<examples/pixel-game-vfx/fonts/README.md>) · [OFL 1.1 全文](<examples/pixel-game-vfx/fonts/LICENSE-OFL.txt>)及其中列出的继承许可。
 - **维护**：[发布检查清单](<docs/releasing.md>)（版本、`npm pack` 清单、烟测、回滚与 provenance 边界）。
-- **技能**：[Agent 技能架构与触发边界](<docs/skills-architecture.md>)（`dbx-readme` / `dbx-topics` / `dbx-presentation` 的职责分工、触发规则与渐进披露预算；三个技能均已落盘）。
+- **技能**：[Agent 技能架构与触发边界](<docs/skills-architecture.md>)（`dbx-readme` / `dbx-topics` / `dbx-audit` / `dbx-presentation` 的职责分工、触发规则与渐进披露预算；四个技能均已落盘）。
 - **评测**：[技能评测与回归](<evals/README.md>)（五个边界场景、机械打分器、参考执行与 CI 门禁；CI 检验流程契约，真实 agent 行为需本地跑）。
 
 ## 许可与第三方

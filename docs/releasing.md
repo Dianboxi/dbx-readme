@@ -11,19 +11,12 @@
 
 注意两者的边界：**skills CLI 从 GitHub 读取 skill 目录，不从 npm 包读取。** npm 发布解决的是 CLI 获取问题，不改变 skill 的安装命令。
 
-## 当前发布状态（需先读这段）
+## 当前发布状态
 
-- 包版本：`main` 上为 `0.3.0`；固定标签 `v0.2.2` → `5f9a918`（即产出 0.2.2 tarball 的提交）。
-- npm：**`dbx-readme@0.2.2` 已发布**（`dist-tags.latest` 指向它；干净目录 `npx --yes dbx-readme@0.2.2 --version` 返回 `0.2.2`）。上一版 `0.2.1` 仍在，仅作历史版本。发布 0.2.2 的原因：0.2.1 的 tarball 里 `SKILL.md` / `README.md` 还写着“尚未发布到 npm”，自相矛盾；0.2.2 修正了这些文案，并补了 `evals/README.md` 的 iteration-4 结论。
-- 标签顺序：**先发布再打标签**。标签会触发 release workflow，其守卫只认“npm 上该版本已存在”；若提前打标签，`npm publish` 会因缺少 trusted publisher 配置而失败。历史标签 `v0.1.0`、`v0.2.0`、`v0.2.1` 保持不动。
-- 分发分工：CLI 走 npm；skill 仍从 GitHub 读取（`npx skills add Dianboxi/dbx-readme --skill dbx-readme`）。
-- 清理记录：`0.0.0-stage`（暂存发布产物，不是 `latest`）已于 2026-11-18 标注弃用：`npm deprecate dbx-readme@0.0.0-stage "staged placeholder; use 0.2.2"`，registry 上该版本带 `deprecated` 字段。
-- 发布方式（passkey 账号不能用 `--otp`）：web 认证实测可行——先 `npm login --auth-type=web --userconfig "$env:TEMP\npm-web.npmrc"`，再 `npm publish --access public --userconfig "$env:TEMP\npm-web.npmrc"`；浏览器确认 `https://www.npmjs.com/auth/cli/<id>` 后 npm 才会真正发起 PUT。注意这会绕开 `.npmrc` 里已有的普通 token，两者不要混用。
-- **过往阻塞·已解除（2026-11-17 实测）**：撤回暂存发布会在 registry 留下 unpublished 记录，npm 因此禁止该包名在 **24 小时**内重新发布，PUT 返回 `403 Forbidden - dbx-readme cannot be republished until 24 hours have passed.`。本次撤回发生在 `2026-11-17T09:10:46Z`，最早可重发时间为 **`2026-11-18T09:10:46Z`（北京时间 2026-11-18 17:10）**；在此之前任何重试都会得到同样的 403，不要误判为 token 或权限问题。
-
-- **过往阻塞·墓碑（2026-11-18 实测）**：冷却结束后首次重发仍可能返回 `E409 Conflict - Failed to save packument`——registry 上该文档 `versions` 为空、只剩 `time.unpublished` 记录。重试一次即成功（第二次返回 `+ dbx-readme@0.2.1` 与“being processed”提示，约 2 分钟后 packument 才出现新版本）。**不要为此升版本号**（阻塞在名字层），也不要连续重试。
-- **认证失败会被伪装成 404**：`npm whoami` 返回 401 时，`PUT` 表现为 `404 Not Found - PUT https://registry.npmjs.org/dbx-readme`。先跑 `npm whoami --userconfig …` 确认登录，再判断是不是包名问题。
-- **重复弃用返回 422**：`npm deprecate` 是对整份 packument 的读改写，若该版本已经是同一条弃用说明，registry 返回 `E422 Unprocessable Entity - PUT https://registry.npmjs.org/dbx-readme`（响应体为空，debug log 也看不到原因）。先 `npm view dbx-readme@<版本> deprecated` 确认现状再决定是否重跑：2026-11-18 实测 `dbx-readme@0.2.1` 的弃用已生效，第二次运行才报 422。另：`npm view` 对刚写入的字段可能有 CDN 缓存延迟，以 `curl https://registry.npmjs.org/dbx-readme` 的 `versions[v].deprecated` 为准。
+- `main` 版本为 `0.4.0`；npm 已发布 `dbx-readme@0.2.2`（`dist-tags.latest` 指向它）。
+- 固定标签 `v0.2.2` 对应提交 `5f9a918`，产出 0.2.2 tarball。
+- CLI 通过 npm 分发，skill 通过 GitHub 的 `skills/` 目录分发；两条通道独立，互不替代。
+- 发布顺序：先 `npm publish`，再打 `v*` 标签；release workflow 只发布 npm 上尚不存在的版本。历史标签 `v0.1.0`、`v0.2.0`、`v0.2.1` 保持不动。
 
 ## 一次性前置
 
