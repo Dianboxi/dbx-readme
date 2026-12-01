@@ -22,6 +22,7 @@
   "files": [
     "bin",
     "dist",
+    "assets",
     "skills",
     "README.md",
     "LICENSE",
@@ -57,10 +58,12 @@
   ],
   "dependencies": {
     "ascii.rest": "0.4.0",
-    "gifenc": "^1.0.3"
+    "gifenc": "^1.0.3",
+    "opentype.js": "^1.3.4"
   },
   "devDependencies": {
     "@types/node": "^22.19.0",
+    "@types/opentype.js": "^1.3.10",
     "typescript": "^5.9.3"
   }
 }

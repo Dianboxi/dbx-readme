@@ -1,7 +1,7 @@
 <!-- readme-banner:start -->
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/banner/banner.dark.svg">
-  <img alt="dbx-readme" src="assets/banner/banner.light.svg" width="960">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/banner/banner.dark.still.png">
+  <img alt="dbx-readme" src="assets/banner/banner.light.still.png" width="960">
 </picture>
 <!-- readme-banner:end -->
 
@@ -19,6 +19,7 @@
 | --- | --- | --- |
 | ASCII 横幅 | **已可用**，注册的 CLI preset | `--preset ascii`；输出两张 SVG；`--export gif/apng` 出动图 |
 | Halftone 横幅 | **已可用**，注册的 CLI preset | `--preset halftone --source <仓库内 PNG>`；输出 PNG / APNG / GIF；`--web` 出 Canvas 运行时 |
+| Scene 图文横幅 | **已可用**，注册的 CLI preset | `--preset scene --source <仓库内 PNG>`；dark 网点 / light 彩色网点（独立浅色底图）+ 左侧 display 字体排版；输出 1440×440 PNG 或 SVG |
 | 四套 ASCII 主题 | **已可用** | `terminal` / `ocean` / `neon` / `minimal`，支持自定义标题颜色 |
 | 中文 / 中英混排像素横幅 | **实验性、可复现样例**，未注册到 CLI，已发布版本里也没有 | 独立生成脚本；**不能使用 `--preset pixel`** |
 | 图片转 ASCII、正面遮罩动画 | **独立样例**，不是现有 CLI 配置选项 | [转换与遮罩说明](<examples/image-to-ascii/README.md>) |
@@ -67,6 +68,21 @@
   <source media="(prefers-color-scheme: light)" srcset="examples/gallery/ascii-minimal.light.svg">
   <img alt="ASCII minimal theme example" src="examples/gallery/ascii-minimal.light.svg">
 </picture>
+
+### Scene · 插画 + 编辑感大标题（鲸鱼娘同款）
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="examples/scene-banner/banner.dark.still.png">
+  <img alt="DeepSeek Harness，右侧是明亮背景中蓝色动漫少女的彩色网点插画，左侧是两行大标题与中文副标题" src="examples/scene-banner/banner.light.still.png" width="960">
+</picture>
+
+dark 版把仓库内的 PNG 放在右侧并按 6px 网格重采样为彩色网点；light 版使用独立的明亮背景底图 `sourceLight`，保留人物原色后同样走彩色网点，而不是把深色图提亮或反相。左侧用 Anton、Space Grotesk 与未来荧黑排 `eyebrow / title / subtitle / tagline` 四层文字，按光学间距网格对齐。默认输出 1440×440 的 `banner.light.still.png` 与 `banner.dark.still.png`，也可切到 SVG。复现命令：
+
+```sh
+node bin/dbx.mjs generate --cwd . --config examples/scene-banner/banner.config.json
+```
+
+[深色 PNG](<examples/scene-banner/banner.dark.still.png>) · [浅色 PNG](<examples/scene-banner/banner.light.still.png>) · [示例说明](<examples/scene-banner/README.md>)
 
 ### ASCII · Earthrise 场景横幅（实验性）
 
@@ -127,7 +143,10 @@ node bin/dbx.mjs --help
 # init 只创建配置，不生成图片、不改 README
 node bin/dbx.mjs init --cwd "../my-project" --preset ascii --theme ocean --title "MY PROJECT" --tagline "Build something useful" --art donut --effect glint
 
-# 生成两张 SVG，向 stdout 输出可复制的嵌入片段；不改 README
+# 插画封面：source 必须是目标仓库内的相对 PNG；浅色版可另配 sourceLight，标题/副标题再按配置参考补充
+node bin/dbx.mjs init --cwd "../my-project" --preset scene --theme ocean --title "MY PROJECT" --source "art/cover.png"
+
+# 生成两张浅 / 深资产（ascii 为 SVG，scene 为 1440×440 PNG），向 stdout 输出可复制的嵌入片段；不改 README
 node bin/dbx.mjs generate --cwd "../my-project"
 ```
 
@@ -223,7 +242,7 @@ dbx audit --cwd "../my-project" --strict  # warning 也以非零退出，适合�
 ```
 
 - **配置与字形**：可选 `colors` 接受 1–8 个 `#rrggbb` 标题颜色。ASCII 大标题要求所选字体具备全部字形，最多 120 字符；中文可放普通文本 `tagline`（最多 240 字符），不能把像素样例的中文标题能力套到 ASCII CLI。`mixed` 保留英文大小写，其他字体转大写。
-- **明确写入**：`init` 只写配置，已有文件默认拒绝覆盖；`--force` 须单独确认。`generate` 默认只写 [banner.light.svg](<assets/banner/banner.light.svg>) / [banner.dark.svg](<assets/banner/banner.dark.svg>) 并返回片段；只有显式 `--readme` 才维护指定已存在 `.md` 文件的受管块，块外内容保留。不要在同一文档中重复完整受管标记，包括代码示例。
+- **明确写入**：`init` 只写配置，已有文件默认拒绝覆盖；`--force` 须单独确认。`generate` 默认按当前 preset 写浅 / 深资产（ascii 为 `banner.light.svg` / `banner.dark.svg`，scene 为 [banner.light.still.png](<assets/banner/banner.light.still.png>) / [banner.dark.still.png](<assets/banner/banner.dark.still.png>)）并返回片段；只有显式 `--readme` 才维护指定已存在 `.md` 文件的受管块，块外内容保留。不要在同一文档中重复完整受管标记，包括代码示例。
 - **只读检查**：`--check` 不写文件，缺失、过期或无效输入会非零退出；只有同时传入 `--readme` 才检查该文档。`generate --json` 是机器可读结果，**仍会生成图片**，不是只读模式。
 - **目标边界**：`--cwd` 限定配置、输出与文档路径；拒绝根目录外路径、符号链接逃逸，以及硬链接数大于 1 的现有文件。不要为绕过错误而扩大写入范围。
 - **数据而非代码**：配置不执行 JavaScript、不加载任意插件，不接受远程用户 SVG 作为 art。它也不提供恶意代码沙箱；安装工具、注册扩展或运行样例仍需信任对应代码。
@@ -264,7 +283,7 @@ node examples/generate-gallery.mjs
 以上是开发命令，不代表测试或 CI 已通过。[画廊脚本](<examples/generate-gallery.mjs>)与独立样例各有自己的产物；新 renderer 通过代码实现 `BannerPreset` 并由 `PresetRegistry.register()` 注册，不从 JSON 加载插件，详见[架构说明](<docs/architecture.md>)。
 
 - **研究**：[像素预设设计](<docs/pixel-preset-design.md>) · [工具组合调研与实测](<docs/pixel-toolchain-research.md>) · [pixelfx 画风与像素密度分析](<docs/pixelfx-art-direction-analysis.md>)。这些是设计与研究记录，不等于正式 CLI 功能清单。
-- **示例**：[图片转 ASCII 与遮罩动画](<examples/image-to-ascii/README.md>) · [像素工坊复现](<examples/pixel-game-vfx/README.md>) · [宽幅布局与验证](<examples/pixel-game-vfx/README.md#新版宽幅-readme-构图推荐>) · [Banner Studio（ASCII / halftone 实时编辑器）](<examples/halftone-editor/README.md>)。
+- **示例**：[图片转 ASCII 与遮罩动画](<examples/image-to-ascii/README.md>) · [Scene 预设示例](<examples/scene-banner/README.md>) · [像素工坊复现](<examples/pixel-game-vfx/README.md>) · [宽幅布局与验证](<examples/pixel-game-vfx/README.md#新版宽幅-readme-构图推荐>) · [Banner Studio（ASCII / halftone 实时编辑器）](<examples/halftone-editor/README.md>)。
 - **字体**：[固定 Fusion 字库、来源与覆盖范围](<examples/pixel-game-vfx/fonts/README.md>) · [OFL 1.1 全文](<examples/pixel-game-vfx/fonts/LICENSE-OFL.txt>)及其中列出的继承许可。
 - **维护**：[发布检查清单](<docs/releasing.md>)（版本、`npm pack` 清单、烟测、回滚与 provenance 边界）。
 - **技能**：[Agent 技能架构与触发边界](<docs/skills-architecture.md>)（`dbx-readme` / `dbx-topics` / `dbx-audit` / `dbx-presentation` 的职责分工、触发规则与渐进披露预算；四个技能均已落盘）。

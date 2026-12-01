@@ -1,14 +1,16 @@
 import { asciiPreset } from './presets/ascii.js';
 import { halftonePreset } from './presets/halftone.js';
+import { scenePreset } from './presets/scene.js';
 import { PresetRegistry } from './registry.js';
 
 export function createRegistry(): PresetRegistry {
-  return new PresetRegistry([asciiPreset, halftonePreset]);
+  return new PresetRegistry([asciiPreset, halftonePreset, scenePreset]);
 }
 
 export { PresetRegistry } from './registry.js';
 export { asciiPreset } from './presets/ascii.js';
 export { halftonePreset } from './presets/halftone.js';
+export { scenePreset } from './presets/scene.js';
 export { auditRepository, formatAudit } from './audit.js';
 export type { AuditCategory, AuditFinding, AuditOptions, AuditReport, AuditSeverity, AuditSummary } from './audit.js';
 export { generateBanner } from './generate.js';

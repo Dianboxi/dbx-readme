@@ -228,7 +228,7 @@ source：仓库内 图片 或 视频（或视频抽帧序列）
 
 - [architecture.md](architecture.md)：核心接口、信任边界、数据流现状。
 - [pixel-preset-design.md](pixel-preset-design.md)：像素预设设计（现标注已退役、仅存档）。
-- 代码：[src/types.ts](../src/types.ts) · [src/generate.ts](../src/generate.ts) · [src/files.ts](../src/files.ts) · [src/readme.ts](../src/readme.ts) · [src/cli.ts](../src/cli.ts) · [src/config.ts](../src/config.ts) · [src/presets/ascii.ts](../src/presets/ascii.ts) · [src/presets/halftone.ts](../src/presets/halftone.ts) · [src/runtime/player.ts](../src/runtime/player.ts) · [src/runtime/embed.ts](../src/runtime/embed.ts)。
+- 代码：[src/types.ts](../src/types.ts) · [src/generate.ts](../src/generate.ts) · [src/files.ts](../src/files.ts) · [src/readme.ts](../src/readme.ts) · [src/cli.ts](../src/cli.ts) · [src/config.ts](../src/config.ts) · [src/presets/ascii.ts](../src/presets/ascii.ts) · [src/presets/halftone.ts](../src/presets/halftone.ts) · [src/presets/scene.ts](../src/presets/scene.ts) · [src/runtime/player.ts](../src/runtime/player.ts) · [src/runtime/embed.ts](../src/runtime/embed.ts)。
 - 样例：[examples/deepseek-harness](../examples/deepseek-harness)（半调点阵参考实现）· [examples/image-to-ascii](../examples/image-to-ascii)（正面遮罩）· [examples/pixel-game-vfx](../examples/pixel-game-vfx)（退役归档）。
 
 ## 12. P2 落地：halftone 预设（已实现）
@@ -271,3 +271,15 @@ CLI：`dbx init --preset halftone --source examples/deepseek-harness/art/whale-g
 ### 12.2 P3 web-runtime 落地
 
 `export.web: true` 时，`halftone` 额外产出 `banner.<variant>.atlas.png`（每格 1 像素：RGB=点颜色，A=点半径 0–255）、`banner.player.js` 与 `banner.embed.html`。播放器在 Canvas 上逐格画圆：DPR 上限 2、`prefers-reduced-motion` 直接显示静态 PNG、`IntersectionObserver` 离屏暂停、`visibilitychange` 暂停、支持 `data-theme` / `data-dbx-theme` 切换 light/dark；图集按帧横向拼接，体积比同尺寸全帧 PNG 小两个数量级。`dbx generate --web` 可强制开启；`banner.embed.html` 可直接双击预览。
+
+## 13. Scene 预设（已实现）
+
+`scene` 把“右侧插画 + 左侧编辑感大标题”固化为可配置 preset，对应参考实现 [examples/deepseek-harness](../examples/deepseek-harness) 的鲸鱼娘横幅。它不是把 `halftone` 简单加字，而是独立的图文合成器：
+
+- **画布**：固定 1440×440，输出 PNG（默认）或 SVG。
+- **插画层**：`source` 必须是仓库内相对 `.png`；dark 版按 `artHeight` 等比缩放、`artTop` 顶部裁切，右对齐后按 `cell` 网格采样为圆点，保留颜色、亮度、局部对比、辉光、scrim、vignette 与颗粒。浅色主题不要从深色图提亮或反相：可选 `sourceLight` 提供独立的**明亮背景、人物保留原色**的底图，默认 `lightArtMode: "dots"` 继续按纸色距离与墨色密度生成彩色网点；`"illustration"` 则直接展示底图，不做网点。`background: "theme"` 用主题背景色，`"scene"` 用插画左缘颜色延续。
+- **文字层**：四层文字槽位 `eyebrow / title / subtitle / tagline`，使用内置 `assets/fonts` 的 Anton、Space Grotesk、Glow Sans SC；标题最多两行，超宽按词折行并逐级缩小；SVG 中文字转 path，PNG 先 3× 超采样栅格化 alpha mask 再合成。垂直节奏由 `textTop`、`eyebrowGap`、`titleLineGap`、`subtitleGap`、`taglineGap` 定义的墨迹间距控制，不使用固定 bottom。文字层不参与点阵动画，因此标题不会被点阵污染。
+- **与 halftone 的边界**：需要网点动画、APNG/GIF 或 Canvas 播放器时用 `halftone`；需要“静态封面 + 平滑大标题”时用 `scene`。两者共享 `source`/`cell`/`radius` 等构图参数，但不共享文字参数。
+- **配置示例**：[examples/scene-banner/banner.config.json](../examples/scene-banner/banner.config.json)；`node bin/dbx.mjs generate --cwd . --config examples/scene-banner/banner.config.json` 可复现仓库内预览。
+
+后续若要支持任意显示字体，应把字体解析/栅格化抽成独立 renderer 能力，而不是继续往 `scene` 里堆字体文件；`opentype.js` 只用于解析 path，不引入 native 依赖。

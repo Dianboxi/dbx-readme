@@ -16,6 +16,7 @@
 
 ## 设计调研
 
+- [从一句话 / 仓库地址生成 README Banner：工作流与 scene 预设设计](agent-banner-workflow-design.md)：设计记录、已落地范围与后续路线；当前实现以 [预设与导出架构](preset-architecture.md) 第 13 节为准。
 - [GitHub README 顶部图片：样式、规范与尺寸排版调研](github-readme-header-image-research.md)
 - [pixel 像素风横幅预设设计](pixel-preset-design.md)
 - [pixel 横幅：Skills / 工具组合调研与实测](pixel-toolchain-research.md)

@@ -1,7 +1,7 @@
 ---
 name: dbx-readme
 description: >-
-  生成、校验和整理 README：用 JSON 配置生成浅色 / 深色成对的横幅（`ascii` / `halftone`
+  生成、校验和整理 README：用 JSON 配置生成浅色 / 深色成对的横幅（`ascii` / `halftone` / `scene`
   preset、terminal / ocean / neon / minimal 主题、可选内置 art 与动画），并可按明确授权编写中文优先的
   README 正文、维护 `README.<lang>.md` 多语言版本与顶部语言条。适用于"给仓库加横幅 / 头图"、
   "帮我写 README"、"README 太乱整理一下"、"加英文版 README"、"统一 README 风格"这类请求。
@@ -42,8 +42,10 @@ metadata:
 
 ## 选择外观
 
-- `preset` 可选 `ascii` 或 `halftone`；它们是渲染器名，不是“所有主题”的名字。
+- `preset` 可选 `ascii`、`halftone` 或 `scene`；它们是渲染器名，不是“所有主题”的名字。
 - `theme` 独立选择：`terminal` 绿色终端、`ocean` 蓝青、`neon` 紫粉、`minimal` 单色。遵从用户偏好；未指定时根据项目气质提出一个简短建议，不捏造自定义主题 id。
+- `scene` 适合“右侧插画 + 左侧编辑感大标题”的封面：必须提供仓库内 PNG 作为 `source`，默认输出 1440×440 的浅 / 深两张 PNG；标题、`eyebrow`、中文 `subtitle`、`tagline` 各有独立文字槽位，字体已内置。用户说“鲸鱼娘同款”“这张图同款”时优先用 `scene`，可参考 [scene 示例配置](<../../examples/scene-banner/banner.config.json>) 起步，但必须把 `source` 换成目标仓库自己的素材。
+- `scene` 的 `source` 与可选 `sourceLight` 都只能是仓库内相对 `.png`，拒绝绝对路径与 `..`。light 版不要从深色图提亮或反相：为浅色主题另做一张**背景明亮、人物保留原色**的插画并写入 `sourceLight`，默认 `lightArtMode: "dots"` 继续做彩色网点；`"illustration"` 只在需要直接展示底图时使用。没有 `sourceLight` 时才退回同一张图的点阵。`title` 保持单行（可长，渲染时最多折两行），中文副标题写 `options.subtitle`，不要塞进 `title`；`eyebrow` 是标题上方的终端提示符品牌行（如 `>_ DBX`），与标题左缘对齐。
 - 获取标题、副标题和可选内置 art。避免未经请求使用品牌标志；`donut` 是非品牌示例。依赖实时时钟的内置 piece 会被拒绝，以便产物可重复生成；不要绕过该校验。
 - ASCII 标题最多 120 字符，必须全部受所选内置字体支持；中文、emoji 与不受支持的标点不能静默删除。需要替代英文短标题时请用户确认，原文可放在最多 240 字符的普通文本 `tagline`。
 - `mixed` 保留英文大小写；其他字体会转为大写。上游 URL 的 20 / 60 字符限制不适用于本地 CLI，但 120 字符不是美观保证。长标题应缩短，或考虑 `slim`、减少 art。
@@ -128,7 +130,7 @@ node "/absolute/path/dbx-readme/bin/dbx.mjs" generate --cwd "/absolute/path/targ
 ```
 
 - `--check` 不写文件；缺失或过期产物应失败。失败时报告原因，不能忽略退出码或把未运行的检查说成通过。
-- 核对生成的资产都存在、路径正确（`ascii` 默认两张 SVG；`halftone` 默认两张 PNG，动图还带 still 与 reduced-motion 片段）；有查看工具时检查浅 / 深主题、长标题与 art / source 的实际效果。不能把 SVG 成功生成等同于所有 Markdown 客户端都会播放动画。
+- 核对生成的资产都存在、路径正确（`ascii` 默认两张 SVG；`halftone` 默认两张 PNG，动图还带 still 与 reduced-motion 片段；`scene` 默认两张 1440×440 PNG）；有查看工具时检查浅 / 深主题、长标题与 art / source 的实际效果。不能把 SVG 成功生成等同于所有 Markdown 客户端都会播放动画。
 - 需要机器可读结果时使用 `generate --json`；可用元数据通过 `presets --json`、`themes --json` 查看。
 - 路径越界、符号链接或硬链接保护报错时，确认用户目标并选择根目录内的安全普通文件；现有文件的硬链接数 `nlink > 1` 会被拒绝。不关闭防护、不把文件搬到根外“绕过”。
 

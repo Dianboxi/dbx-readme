@@ -35,7 +35,7 @@ init options:
   --preset ID         Renderer preset (default: ascii)
   --theme ID          Color theme: terminal, ocean, neon, minimal
   --art NAME          Built-in ASCII artwork, e.g. donut, rust, typescript
-  --source PATH       Image for the halftone preset (repository-relative .png)
+  --source PATH       Image for the halftone or scene preset (repository-relative .png)
   --effect EFFECT     glint, type, still (default: glint)
   --export FORMAT     Primary README format: svg, png, apng, gif (preset default: svg)
   --force             Explicitly overwrite an existing configuration

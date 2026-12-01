@@ -4,7 +4,7 @@
 
 dbx-readme 是 Node.js >=22 / TypeScript / ESM 的本地 CLI 与可编程渲染基础设施。目标是把仓库中的 JSON 配置转为可提交的浅色、深色横幅资产（SVG / PNG / APNG / GIF，可选 Canvas 运行时），在用户明确指定时维护 README 中的一小块嵌入标记，并通过可移植技能覆盖 README 正文与多语言、GitHub description/topics、公开文档与目录审计。当前版本为 `0.4.0`（`main`；首个公开版本为 `v0.1.0`，最近可用的固定标签为 `v0.2.2`），仓库为 [Dianboxi/dbx-readme](https://github.com/Dianboxi/dbx-readme)。
 
-`ascii` 与 `halftone` 是两个已注册的 **renderer preset**；`terminal`、`ocean`、`neon`、`minimal` 是独立 **theme**。新增渲染器不需要把所有样式硬塞入 ASCII 的选项。
+`ascii`、`halftone` 与 `scene` 是三个已注册的 **renderer preset**；`terminal`、`ocean`、`neon`、`minimal` 是独立 **theme**。新增渲染器不需要把所有样式硬塞入 ASCII 的选项。
 
 v1 不包含 GitHub Action、托管 Web 服务、MCP 服务、HTTP API、登录 / 会话、数据库、邮件或定时任务。没有应用凭据或服务端秘密需要配置；因此不创建这些能力的空白运维文档。可分发的 agent skill 是操作指南，不是 CLI 内嵌的 LLM 执行器。
 

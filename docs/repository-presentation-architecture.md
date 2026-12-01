@@ -40,7 +40,7 @@
 
 现有 `skills/dbx-readme/SKILL.md` 负责目标确认、授权与同一 CLI 的调用；`skills/dbx-audit/SKILL.md` 负责只读审计与逐项授权的整理计划。它们不是 LLM SDK 或托管服务，这个方向仍然合适。
 
-现有接口已经分成两层：`BannerPreset.render()` 保留 SVG 字符串适配，`renderAssets()` 返回带格式、角色和变体的多资产清单，可承载 SVG、PNG、APNG、GIF 与 runtime 文件；`halftone` 已按这条路径注册，`ascii` 也可输出 SVG/PNG/GIF/APNG。`pixel` 仍是可复现样例、尚未注册为 preset；以后正式接入时应沿用现有 manifest，而不是只在 Skill 里宣布支持 pixel。
+现有接口已经分成两层：`BannerPreset.render()` 保留 SVG 字符串适配，`renderAssets()` 返回带格式、角色和变体的多资产清单，可承载 SVG、PNG、APNG、GIF 与 runtime 文件；`halftone`、`scene` 已按这条路径注册，`ascii` 也可输出 SVG/PNG/GIF/APNG。`pixel` 仍是可复现样例、尚未注册为 preset；以后正式接入时应沿用现有 manifest，而不是只在 Skill 里宣布支持 pixel。
 
 ## 5. 推荐的内部架构
 

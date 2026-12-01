@@ -1,14 +1,16 @@
 {
   "schemaVersion": 1,
-  "preset": "ascii",
+  "preset": "scene",
   "theme": "ocean",
   "title": "dbx-readme",
   "outputDir": "assets/banner",
   "options": {
-    "font": "block",
-    "effect": "glint",
-    "art": "donut",
-    "place": "left"
+    "source": "examples/deepseek-harness/art/whale-girl.png",
+    "sourceLight": "examples/deepseek-harness/art/whale-girl-light.png",
+    "eyebrow": ">_ DBX",
+    "subtitle": "为每个仓库做一张像样的横幅",
+    "titleSize": 96,
+    "background": "theme"
   },
   "tagline": "Reusable banners for every repository"
 }

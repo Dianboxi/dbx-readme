@@ -127,7 +127,7 @@
 
 ## 七、对本项目 dbx-readme 的启示
 
-- 项目当前已在 README 顶部用 **`<picture>` + `prefers-color-scheme` 切换 `assets/banner/banner.dark.svg` / `banner.light.svg`，并 `img width="960"`** —— 这已经符合「深浅双主题 + 只写 width + 居中等」的最佳实践，方向正确。
+- 项目当前已在 README 顶部用 **`<picture>` + `prefers-color-scheme` 切换 `assets/banner/banner.dark.still.png` / `banner.light.still.png`，并 `img width="960"`** —— 这仍然符合「深浅双主题 + 只写 width + 居中等」的最佳实践，方向正确。
 - 可补强：
   1. **导出比例**：主力 banner 建议固定 `1280×640`（2:1）或 `1200×300`（4:1），并在文档里写明「GitHub 无官方尺寸、比例决定高度」。
   2. **兼作社交预览**：同一张图导出 `1280×640` 版本作为仓库 social preview（<1 MB），保持分享一致。

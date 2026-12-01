@@ -56,6 +56,18 @@ SOFTWARE.
 
 仓库内另附的 **Fusion Pixel Font 12px monospaced zh_hans** 字体数据使用 **SIL Open Font License 1.1**，不受本项目 MIT 许可替代。保留[完整字体许可](<examples/pixel-game-vfx/fonts/LICENSE-OFL.txt>)及[字体说明](<examples/pixel-game-vfx/fonts/README.md>)列出的继承声明；版本与哈希见[字体清单](<examples/pixel-game-vfx/fonts/manifest.json>)。未使用或分发 pixelfx 画廊的专有 Patch Pixel 字体。
 
+## Scene 预设字体
+
+`scene` 预设把以下字体随 `assets/fonts` 一起分发。它们均使用 **SIL Open Font License 1.1**，不受本项目 MIT 许可替代：
+
+| 字体 | 文件 | 版权方 / 上游 | 许可 |
+| --- | --- | --- | --- |
+| Anton | `assets/fonts/Anton-Regular.ttf` | Copyright 2020 The Anton Project Authors（[googlefonts/AntonFont](https://github.com/googlefonts/AntonFont)） | [OFL 1.1](<assets/fonts/OFL-Anton.txt>) |
+| Space Grotesk | `assets/fonts/SpaceGrotesk.ttf` | Copyright 2020 The Space Grotesk Project Authors（[floriankarsten/space-grotesk](https://github.com/floriankarsten/space-grotesk)） | [OFL 1.1](<assets/fonts/OFL-SpaceGrotesk.txt>) |
+| 未来荧黑 Glow Sans SC | `assets/fonts/GlowSansSC-Condensed-Bold.otf` | Copyright (c) 2020, Celestial Phineas | [OFL 1.1](<assets/fonts/OFL-GlowSans.txt>) |
+
+[`opentype.js`](https://www.npmjs.com/package/opentype.js)（MIT）仅用于解析字体轮廓为 path，不包含或再分发字体本身。字体文件再分发时须保留上述 OFL 文本与版权声明；不得单独售卖字体，也不得用本项目名义为字体改名或声明背书。
+
 ## 开发依赖
 
 构建 / 类型检查使用 TypeScript（Apache-2.0）、`@types/node`（MIT）及其 `undici-types`（MIT）类型依赖。它们的锁定版本与依赖关系见 [package-lock.json](<package-lock.json>)；再分发工具链或其源码时须另外保留各包自己的完整许可。不要把运行时 `ascii.rest` 的 MIT 声明当作整个工具链的统一许可。

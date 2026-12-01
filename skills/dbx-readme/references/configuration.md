@@ -34,7 +34,7 @@
 | --- | --- |
 | `$schema` | 可选的编辑器 schema 提示字符串；不是代码入口，也不会令渲染器下载远程 SVG |
 | `schemaVersion` | 必须为数字 `1` |
-| `preset` | 必填非空字符串，最多 64 字符；当前内置为 `ascii`、`halftone` |
+| `preset` | 必填非空字符串，最多 64 字符；当前内置为 `ascii`、`halftone`、`scene` |
 | `theme` | 必填非空字符串，最多 64 字符；`terminal`、`ocean`、`neon`、`minimal` |
 | `title` | 必填非空单行字符串，最多 120 字符；ASCII preset 还逐字检查字形支持 |
 | `tagline` | 可选非空单行普通文本，最多 240 字符，可包含中文；不需要时省略 |
@@ -82,6 +82,36 @@
 | `maxWidth` | 200–4096，默认 960 |
 
 `halftone` 默认 `export.readme = png`、`export.still = png`；要动图请显式设 `"readme": "gif"`（或 `apng`），CLI 用 `--export gif`。`export.web: true` 时额外产出 `banner.<variant>.atlas.png`、`banner.player.js`、`banner.embed.html`。
+
+## Scene preset 的 options
+
+`scene` 是“插画 + 编辑感大标题”的 1440×440 图文横幅：dark 版把插画按 6px 网格转成彩色圆点；light 版在提供 `sourceLight` 时使用独立的**明亮背景、人物保留原色**的底图，继续按彩色圆点渲染，而不是把深色图提亮或反相。左侧用 Anton / Space Grotesk / 未来荧黑排四层文字。默认输出两张 PNG；`export.readme: "svg"` 改出 SVG。
+
+| 字段 | 可用值 / 行为 |
+| --- | --- |
+| `source` | 必填，仓库内相对 `.png` 路径；拒绝绝对路径与 `..`；dark 版使用 |
+| `sourceLight` | 可选，仓库内相对 `.png`；light 版专用明亮背景底图，人物保留原色。不提供时 light 也从 `source` 生成 |
+| `lightArtMode` | `dots`（默认，light 也做彩色网点；优先用 `sourceLight` 的纸色/墨色距离决定点大小）或 `illustration`（直接展示底图，不做网点） |
+| `cell` | 点阵格边长，整数 4–16，默认 6；越大点越粗 |
+| `radius` | 最大点半径比例 0.1–0.5，默认 0.46 |
+| `gamma` | 亮度→半径曲线 0.4–2.5，默认 1.18 |
+| `brightness` | 0.25–2，默认 1 |
+| `contrast` | 0.1–4，默认 1 |
+| `saturation` | 0–2，默认 1.1 |
+| `clarity` | 局部对比度 0–2，默认 1.1 |
+| `glow` | 网点辉光 0–0.65，默认 0.21 |
+| `scrim` | 左侧文字区压暗 0–1，默认 0.48 |
+| `fadeStart` / `fadeEnd` | 文字区到插画的过渡 0–0.48 / 0.5–1，默认 0.34 / 0.65 |
+| `artHeight` / `artTop` | 插画缩放高度 300–900（默认 520）与顶部裁切 0–400（默认 8） |
+| `eyebrow` / `subtitle` | 眉题与中文副标题；默认 `>_` / 空 |
+| `titleSize` / `subtitleSize` / `taglineSize` / `eyebrowSize` | 24–136 / 12–72 / 8–48 / 8–48，默认 82 / 26 / 15 / 20 |
+| `textLeft` / `titleMaxWidth` | 文字左边距 0–240（默认 84）与标题最大宽度 120–1000（默认 500） |
+| `textTop` / `eyebrowGap` / `titleLineGap` / `subtitleGap` / `taglineGap` | 文字块光学网格：首行墨迹顶边 0–400（默认 144）、eyebrow 间距 0–120（42）、标题行距 0–80（21）、副标题间距 0–100（22）、tagline 间距 0–100（23） |
+| `background` | `theme`（默认，使用当前浅/深主题背景）或 `scene`（取插画左缘颜色的延伸） |
+| `grain` | 颗粒 0–12，默认 2.2 |
+| `eyebrowColor` / `titleColor` / `accentColor` / `subtitleColor` / `taglineColor` | 可选 `#rrggbb` 覆盖对应文字颜色 |
+
+`scene` 默认 `export.readme = png`、`export.still = png`。标题最多两行，超宽会按词折行并逐级缩小；中文副标题由 Glow Sans SC 绘制，其他文字由 Space Grotesk 绘制。文字按 `textTop` 与各 `*Gap` 的墨迹间距排版，不再依赖固定 bottom。需要动画、点阵呼吸或网页播放器时仍用 `halftone`。
 
 ### 字形与长度
 

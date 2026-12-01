@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "preset": "scene",
+  "theme": "ocean",
+  "title": "DeepSeek Harness",
+  "tagline": "AN AGENT HARNESS FOR YOUR TERMINAL",
+  "outputDir": "examples/scene-banner",
+  "options": {
+    "source": "examples/deepseek-harness/art/whale-girl.png",
+    "sourceLight": "examples/deepseek-harness/art/whale-girl-light.png",
+    "eyebrow": ">_ DSH",
+    "subtitle": "为终端而生的智能体框架",
+    "background": "theme"
+  }
+}
