@@ -13,14 +13,6 @@
 [![npm](https://img.shields.io/npm/v/dbx-readme?label=npm)](https://www.npmjs.com/package/dbx-readme)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 
-[主要特性](#主要特性) · [示例](#示例) · [快速开始](#快速开始) · [用法](#用法) · [配置](#配置) · [文档入口](#文档入口) · [许可](#许可)
-
-## 安全边界
-
-所有能力都在本地运行，不依赖远程截图或渲染服务；配置是纯 JSON，不执行 JavaScript、不加载任意插件，也不接受远程 SVG 作为 art。
-
-写入都有明确边界：`--readme` 只替换文档顶部的受管块，`topics apply` 需要显式 `--yes`，`audit` 与 `topics get` 始终只读。`--cwd` 限定配置、输出与文档路径，拒绝根目录外路径、符号链接逃逸以及硬链接数大于 1 的现有文件。工具不保存 GitHub 凭证，`dbx topics` 使用本机已登录的 `gh`。
-
 ## 它是什么
 
 README 是仓库的第一入口，但横幅、正文结构、description/topics 与公开文档往往分散维护，容易彼此不一致。`dbx-repo` 把这几件事收进一个本地 CLI 和四个可移植 Agent Skill：CLI 负责把一份 JSON 配置渲染成可重复的浅 / 深横幅；四个 Skill 分别处理 README 正文与多语言、GitHub description/topics、公开文档审计，以及多个展示面的统一编排。两部分可以单独使用，也可以由 `dbx-presentation` 串起来。
@@ -34,17 +26,7 @@ README 是仓库的第一入口，但横幅、正文结构、description/topics 
 - **盘点并写入仓库元数据**：`dbx topics get|plan|apply` 检查 GitHub description 与 topics，先给计划，确认后再写。
 - **审计公开文档与目录**：`dbx audit` 检查断链、根目录杂物、本机路径、第二人称与临时产物，支持 `--json` / `--strict`，只给建议不自动改。
 
-## 示例
-
-四套 ASCII 主题的浅色版本；每套都提供浅 / 深两版 SVG。表格中的 alt 文本说明字体、阴影、图案与光效。
-
-| terminal | ocean |
-| --- | --- |
-| <img alt="terminal 主题：block 字体、double 阴影、donut 图案、glint 光效" src="examples/gallery/ascii-terminal.light.svg" width="420"> | <img alt="ocean 主题：slim 字体、single 阴影、earth 图案、glint 光效" src="examples/gallery/ascii-ocean.light.svg" width="420"> |
-| **neon** | **minimal** |
-| <img alt="neon 主题：italic 字体、double 阴影、dna-helix 图案、type 光效" src="examples/gallery/ascii-neon.light.svg" width="420"> | <img alt="minimal 主题：mixed 字体、无阴影、无图案、still 效果" src="examples/gallery/ascii-minimal.light.svg" width="420"> |
-
-其他样例：Scene 图文横幅、Pixel 宽幅像素、图片转 ASCII、ASCII Earthrise、Banner Studio，见[示例目录](<examples/>)。
+四套 ASCII 主题与 Scene / Pixel / 图片转 ASCII 等样例见[示例目录](<examples/>)。
 
 ## 快速开始
 
@@ -69,7 +51,7 @@ npx --yes dbx-readme@0.3.0 init --cwd "../my-project" \
 npx --yes dbx-readme@0.3.0 generate --cwd "../my-project"
 ```
 
-`--cwd` 指向要处理的目标仓库，不是本工具源码目录。`generate` 默认只写图片并打印片段；要让工具直接维护文档，再显式加 `--readme`，它只替换文件顶部的受管横幅块：
+`--cwd` 指向要处理的目标仓库，不是本工具源码目录，并拒绝根目录外路径与符号链接逃逸。`generate` 默认只写图片并打印片段；要让工具直接维护文档，再显式加 `--readme`，它只替换文件顶部的受管横幅块：
 
 ```sh
 npx --yes dbx-readme@0.3.0 generate --cwd "../my-project" --readme "README.md"
@@ -138,43 +120,6 @@ dbx audit --cwd "../my-project" --strict  # warning 也以非零退出，适合�
 
 审计覆盖根目录杂物、docs 中的对话残留与第二人称、本机绝对路径、断链、没有被正文引用的图片、README 语言条缺失 / 死链、临时产物等。它只给建议，不移动、不删除、不改写文件；整理动作需要逐项授权。完整标准见[公开仓库规范](<docs/repository-standard.md>)。
 
-## 配置
-
-当前 CLI 的配置集中在横幅生成；其余展示面的输入分别是 README 文件与 `presentation.config.json`。
-
-`preset` 决定布局与渲染方式，`theme` 决定配色，两者不是一回事。
-
-| preset | 布局 | 输出 |
-| --- | --- | --- |
-| `ascii` | 字符画大标题 + 可选图案 | 浅 / 深 SVG；可导出 GIF / APNG |
-| `halftone` | 仓库内 PNG 网点化 | PNG / APNG / GIF |
-| `scene` | 插画 + `eyebrow / title / subtitle / tagline` 四层排版 | 1440×440 PNG 或 SVG |
-| `pixel`（实验样例） | 宽幅像素场景，1280×288 | 独立脚本生成，**不是 CLI preset** |
-
-ASCII 提供 `terminal` / `ocean` / `neon` / `minimal` 四套主题。最小配置：
-
-```json
-{
-  "schemaVersion": 1,
-  "preset": "ascii",
-  "theme": "ocean",
-  "title": "MY PROJECT",
-  "tagline": "Build something useful",
-  "outputDir": "assets/banner",
-  "options": { "font": "block", "effect": "glint", "art": "donut", "place": "left" }
-}
-```
-
-- **配置与字形**：`colors` 接受 1–8 个 `#rrggbb` 标题颜色。ASCII 大标题要求所选字体具备全部字形，最多 120 字符；中文可放普通文本 `tagline`（最多 240 字符），不能把像素样例的中文标题能力套到 ASCII CLI。
-- **目标边界**：`--cwd` 限定配置、输出与文档路径；拒绝根目录外路径、符号链接逃逸，以及硬链接数大于 1 的现有文件。
-- **数据而非代码**：配置不执行 JavaScript、不加载任意插件，不接受远程用户 SVG 作为 art。它也不提供恶意代码沙箱；安装工具、注册扩展或运行样例仍需信任对应代码。
-
-字段、字体、art 与完整命令契约见[配置与运行参考](<skills/dbx-readme/references/configuration.md>)。
-
-## 架构
-
-CLI 入口在 `bin/`，渲染与仓库操作用 `src/`；`skills/` 是四个可移植技能，`examples/` 是可复现样例。渲染 preset 通过代码实现 `BannerPreset` 并由 `PresetRegistry.register()` 注册，不从 JSON 加载插件。模块划分、数据流与信任边界见[架构说明](<docs/architecture.md>)。
-
 ## 文档入口
 
 | 文档 | 内容 |
@@ -201,10 +146,6 @@ npm test
 
 提交前请运行 `npm run check && npm test`；新增 renderer 通过代码实现 `BannerPreset` 并由 `PresetRegistry.register()` 注册，不从 JSON 加载插件，详见[架构说明](<docs/architecture.md>)。问题与建议请开 [Issue](https://github.com/Dianboxi/dbx-repo/issues)。
 
-## 致谢
-
-ASCII renderer 使用 [`ascii.rest@0.4.0`](https://www.npmjs.com/package/ascii.rest)（MIT）。像素原型使用的 pxl / pixelfx / Pixelbolt 与 Energy core 特效另见[上游声明](<examples/pixel-game-vfx/THIRD_PARTY_NOTICES.md>)；随仓库分发的 Fusion Pixel Font 字体数据采用 SIL OFL 1.1，不是 MIT，应保留[字体许可与继承声明](<examples/pixel-game-vfx/fonts/README.md#source-integrity-and-license>)。
-
 ## 许可
 
-本项目**代码**采用 [MIT License](LICENSE)。ASCII renderer 的归属、再分发要求与商标边界见[第三方说明](THIRD_PARTY_NOTICES.md)。内置品牌图案可用不等于获得商标授权或官方背书。
+本项目**代码**采用 [MIT License](LICENSE)。ASCII renderer 使用 [`ascii.rest@0.4.0`](https://www.npmjs.com/package/ascii.rest)（MIT），归属、再分发要求与商标边界见[第三方说明](THIRD_PARTY_NOTICES.md)。像素原型使用的 pxl / pixelfx / Pixelbolt 与 Energy core 特效另见[上游声明](<examples/pixel-game-vfx/THIRD_PARTY_NOTICES.md>)；随仓库分发的 Fusion Pixel Font 字体数据采用 SIL OFL 1.1，不是 MIT，应保留[字体许可与继承声明](<examples/pixel-game-vfx/fonts/README.md#source-integrity-and-license>)。内置品牌图案可用不等于获得商标授权或官方背书。
