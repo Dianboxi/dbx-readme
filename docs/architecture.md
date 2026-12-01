@@ -2,7 +2,7 @@
 
 ## 产品与范围
 
-dbx-readme 是 Node.js >=22 / TypeScript / ESM 的本地 CLI 与可编程渲染基础设施。目标是把仓库中的 JSON 配置转为可提交的浅色、深色横幅资产（SVG / PNG / APNG / GIF，可选 Canvas 运行时），在用户明确指定时维护 README 中的一小块嵌入标记，并通过可移植技能覆盖 README 正文与多语言、GitHub description/topics、公开文档与目录审计。当前版本为 `0.4.0`（`main`；首个公开版本为 `v0.1.0`，最近可用的固定标签为 `v0.2.2`），仓库为 [Dianboxi/dbx-readme](https://github.com/Dianboxi/dbx-readme)。
+dbx-repo 是 Node.js >=22 / TypeScript / ESM 的本地 CLI 与可编程渲染基础设施。目标是把仓库中的 JSON 配置转为可提交的浅色、深色横幅资产（SVG / PNG / APNG / GIF，可选 Canvas 运行时），在用户明确指定时维护 README 中的一小块嵌入标记，并通过可移植技能覆盖 README 正文与多语言、GitHub description/topics、公开文档与目录审计。当前版本为 `0.4.0`（`main`；首个公开版本为 `v0.1.0`，最近可用的固定标签为 `v0.2.2`），仓库为 [Dianboxi/dbx-repo](https://github.com/Dianboxi/dbx-repo)。
 
 `ascii`、`halftone` 与 `scene` 是三个已注册的 **renderer preset**；`terminal`、`ocean`、`neon`、`minimal` 是独立 **theme**。新增渲染器不需要把所有样式硬塞入 ASCII 的选项。
 
@@ -118,13 +118,13 @@ registry.register(myPreset); // myPreset implements BannerPreset
 
 - 无必需环境变量、访问令牌或服务密钥；项目 JSON 只存展示数据。不要把秘密写进标题或副标题，因为它们会进入可公开的 SVG / README。
 - 源码运行：在工具目录执行 `npm install`，`prepare` 调用 TypeScript 构建；之后用本地 Node 入口搭配目标 `--cwd`。
-- 安装入口（按优先级）：npm 固定版本 `npx --yes dbx-readme@0.2.2 dbx …`（`dbx-readme` 已发布于 npm）；或 GitHub 固定标签 `npx --yes --package github:Dianboxi/dbx-readme#v0.2.2 dbx …`（需要 Git，适合审计源码或 registry 不可达）。用 `npm view dbx-readme versions` 核对版本确实存在，不要用裸 `npx dbx-readme` 或臆造版本；遇到 `EALLOWGIT` 时，仅在用户已授权且组织策略允许的前提下，支持该选项的 npm 可单次添加 `--allow-git=root`；不修改全局 npm 配置，详见 [README](<../README.md>)。
+- 安装入口（按优先级）：npm 固定版本 `npx --yes dbx-readme@0.3.0 dbx …`（当前已发布包；新包名 `dbx-repo` 首次发布后切换）；或 GitHub 固定标签 `npx --yes --package github:Dianboxi/dbx-repo#v0.2.2 dbx …`（需要 Git，适合审计源码或 registry 不可达）。用 `npm view dbx-readme versions` 核对已发布版本，不要用裸 `npx dbx-readme` 或臆造版本；遇到 `EALLOWGIT` 时，仅在用户已授权且组织策略允许的前提下，支持该选项的 npm 可单次添加 `--allow-git=root`；不修改全局 npm 配置，详见 [README](<../README.md>)。
 - [package.json](<../package.json>) 声明 `npm run build`、`npm run check`、`npm test`；这里记录的是验证入口，不声称它们已经通过，也不虚构 CI 状态。
 - 发布检查应覆盖：无 README 参数不编辑 README；init 只写配置且不静默覆盖；浅 / 深产物与嵌入；根外 / symlink / 硬链接拒绝；编码与 HTML 转义；非法 glyph / 配置拒绝；缺失或过期产物的 `--check` 无写入；registry 扩展与重复 id 拒绝。这里是需核对的契约，不是测试覆盖率报告。
 
 ## 名称与范围
 
-包名 `dbx-readme` 是项目从 README 横幅起步时的历史名称；当前范围已扩展到 README 正文与多语言、GitHub description/topics、公开文档审计和展示编排。短期内保留包名、GitHub 仓库名和技能安装路径，避免破坏 `npx dbx-readme`、既有标签和外部引用。若未来迁移到更中性的 `dbx-repo`，应在同一个发布节点同步更新 npm 包名、仓库地址、文档链接和技能安装命令，并把旧 npm 包标记 deprecated 保留一个版本。`dbx` 这个 CLI 命令不随包名变化。
+仓库和项目名已从 `dbx-readme` 迁移为 `dbx-repo`：`dbx-readme` 是项目从 README 横幅起步时的历史名称，当前范围已扩展到 README 正文与多语言、GitHub description/topics、公开文档审计和展示编排。npm 上已发布的 `dbx-readme@0.3.0` 保留为兼容包，避免破坏既有安装；新包名 `dbx-repo` 在首次 npm 发布后启用，旧包再标记 deprecated。`dbx` 这个 CLI 命令不随包名变化，四个技能名（`dbx-readme`、`dbx-topics`、`dbx-audit`、`dbx-presentation`）也保持不变。
 
 ## Related Documents
 

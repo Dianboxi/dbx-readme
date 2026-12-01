@@ -1,13 +1,13 @@
 <!-- readme-banner:start -->
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/banner/banner.dark.still.png">
-  <img alt="dbx-readme" src="assets/banner/banner.light.still.png" width="960">
+  <img alt="dbx-repo" src="assets/banner/banner.light.still.png" width="960">
 </picture>
 <!-- readme-banner:end -->
 
-# dbx-readme
+# dbx-repo
 
-[![CI](https://github.com/Dianboxi/dbx-readme/actions/workflows/ci.yml/badge.svg)](https://github.com/Dianboxi/dbx-readme/actions/workflows/ci.yml)
+[![CI](https://github.com/Dianboxi/dbx-repo/actions/workflows/ci.yml/badge.svg)](https://github.com/Dianboxi/dbx-repo/actions/workflows/ci.yml)
 
 用 JSON 配置在本地生成适合 README 的浅 / 深色横幅，并提供 README 正文、多语言、仓库简介/话题与公开文档审计的可移植技能；需要时，再显式更新指定文档中的受管块。无需远程截图服务。
 
@@ -29,7 +29,7 @@
 
 `preset` 决定布局与渲染方式，`theme` 决定配色，两者不是一回事。本项目提供本地 CLI（README 横幅 + 仓库 description/topics + 公开文档审计）、程序化扩展接口和四个可移植 skill，不提供托管服务、GitHub Action 或 MCP 服务。
 
-由 [Dianboxi](https://github.com/Dianboxi) 维护，仓库为 [Dianboxi/dbx-readme](https://github.com/Dianboxi/dbx-readme)。本文展示当前仓库内容；固定标签 `v0.2.2` 的代码不因后续样例更新而改变。CLI 已发布到 npm（`dbx-readme`，固定版本安装见下）。
+由 [Dianboxi](https://github.com/Dianboxi) 维护，仓库为 [Dianboxi/dbx-repo](https://github.com/Dianboxi/dbx-repo)。本文展示当前仓库内容；固定标签 `v0.2.2` 的代码不因后续样例更新而改变。CLI 已发布到 npm（旧包名 `dbx-readme`，当前 latest 为 `0.3.0`；新包名 `dbx-repo` 首次发布后切换，固定版本安装见下）。
 
 ## 预设预览
 
@@ -88,7 +88,7 @@ node bin/dbx.mjs generate --cwd . --config examples/scene-banner/banner.config.j
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="examples/ascii-backdrop/earthrise.dark.svg">
-  <img alt="dbx-readme，左侧为标题，右侧的 ASCII 字符勾勒出月面上方的地球" src="examples/ascii-backdrop/earthrise.light.svg" width="960">
+  <img alt="dbx-repo，左侧为标题，右侧的 ASCII 字符勾勒出月面上方的地球" src="examples/ascii-backdrop/earthrise.light.svg" width="960">
 </picture>
 
 取 [ascii.rest 官方 Earthrise](https://ascii.rest/earthrise/) 的一帧作为背景。左侧用等宽字体排标题，字符从文字后方的稀疏星点逐渐变成右侧的地球和月面。[深色 SVG](<examples/ascii-backdrop/earthrise.dark.svg>) · [浅色 SVG](<examples/ascii-backdrop/earthrise.light.svg>)
@@ -163,12 +163,12 @@ node bin/dbx.mjs generate --cwd "../my-project" --readme "README.md" --check
 
 ### 从 npm 运行
 
-npm 上已发布的最新版本是 `dbx-readme@0.2.2`，bin 名是 `dbx`（`main` 上的 `0.4.0` 新增了 `dbx topics` 与 `dbx audit`，尚未发布）：
+仓库已更名为 `dbx-repo`；npm 上已发布的最新版本仍是旧包名 `dbx-readme@0.3.0`，bin 名是 `dbx`（`main` 上的 `0.4.0` 新增了 `dbx topics`、`dbx audit` 与 `scene` preset，尚未发布）。新包名 `dbx-repo` 将在首次 npm 发布后启用：
 
 ```sh
-npx --yes dbx-readme@0.2.2 --help
-npx --yes dbx-readme@0.2.2 init --cwd "../my-project" --theme ocean --title "MY PROJECT"
-npx --yes dbx-readme@0.2.2 generate --cwd "../my-project"
+npx --yes dbx-readme@0.3.0 --help
+npx --yes dbx-readme@0.3.0 init --cwd "../my-project" --theme ocean --title "MY PROJECT"
+npx --yes dbx-readme@0.3.0 generate --cwd "../my-project"
 ```
 
 固定版本号而不是写裸 `npx dbx-readme`：版本可审计、结果可复现，`latest` 将来指向别处时也不会悄悄换掉渲染器。
@@ -178,9 +178,9 @@ npx --yes dbx-readme@0.2.2 generate --cwd "../my-project"
 需要本机 Git，首次安装需要网络；固定标签只固定工具代码，安装仍可能执行依赖与构建脚本，应只运行信任的来源。
 
 ```sh
-npx --yes --package github:Dianboxi/dbx-readme#v0.2.2 dbx --help
-npx --yes --package github:Dianboxi/dbx-readme#v0.2.2 dbx init --cwd "../my-project" --theme ocean --title "MY PROJECT"
-npx --yes --package github:Dianboxi/dbx-readme#v0.2.2 dbx generate --cwd "../my-project"
+npx --yes --package github:Dianboxi/dbx-repo#v0.2.2 dbx --help
+npx --yes --package github:Dianboxi/dbx-repo#v0.2.2 dbx init --cwd "../my-project" --theme ocean --title "MY PROJECT"
+npx --yes --package github:Dianboxi/dbx-repo#v0.2.2 dbx generate --cwd "../my-project"
 ```
 
 需要编辑目标文档时才为最后一条添加 `--readme "README.md"`。固定标签适合审计源码、或 registry 不可达时使用；能访问 npm 时优先用上一节的固定版本。两者产出的资源与嵌入片段一致。
@@ -188,7 +188,7 @@ npx --yes --package github:Dianboxi/dbx-readme#v0.2.2 dbx generate --cwd "../my-
 若 npm 报 `EALLOWGIT`，**仅在用户已授权运行此可信仓库、且组织策略允许时**，支持该选项的 npm 可为单次命令添加：
 
 ```sh
-npx --allow-git=root --yes --package github:Dianboxi/dbx-readme#v0.2.2 dbx --help
+npx --allow-git=root --yes --package github:Dianboxi/dbx-repo#v0.2.2 dbx --help
 ```
 
 后续 `init` / `generate` 同样将选项放在 `npx` 后。**不要修改全局 npm 配置放开 Git 来源**；未授权或策略禁止时停止询问。旧版 npm 不支持该选项时，使用普通命令或经授权的源码安装。
@@ -254,7 +254,7 @@ dbx audit --cwd "../my-project" --strict  # warning 也以非零退出，适合�
 可移植操作说明位于 [skills/dbx-readme/SKILL.md](<skills/dbx-readme/SKILL.md>)：
 
 ```sh
-npx skills add Dianboxi/dbx-readme --skill dbx-readme
+npx skills add Dianboxi/dbx-repo --skill dbx-readme
 ```
 
 同仓库还提供三个技能：
@@ -264,7 +264,7 @@ npx skills add Dianboxi/dbx-readme --skill dbx-readme
 - `dbx-presentation`：多个展示面的统一编排。
 
 ```sh
-npx skills add Dianboxi/dbx-readme --skill dbx-topics --skill dbx-audit --skill dbx-presentation
+npx skills add Dianboxi/dbx-repo --skill dbx-topics --skill dbx-audit --skill dbx-presentation
 ```
 
 安装 skill 不会自动生成横幅或修改文档。请说明目标仓库、标题、主题，以及是否授权插入文档或整理文件。默认流程先 `init` 后 `generate`，审计只读，不自动编辑文档、不提交、不推送、不发布，保留无关改动。

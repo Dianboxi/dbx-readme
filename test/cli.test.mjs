@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 
 const bin = fileURLToPath(new URL('../bin/dbx.mjs', import.meta.url));
 const run = (...args) => spawnSync(process.execPath, [bin, ...args], { encoding: 'utf8', timeout: 30_000 });
-const repo = async () => mkdtemp(path.join(tmpdir(), 'dbx-readme-test-'));
+const repo = async () => mkdtemp(path.join(tmpdir(), 'dbx-repo-test-'));
 const readConfig = async (root) => JSON.parse(await readFile(path.join(root, 'banner.config.json'), 'utf8'));
 const saveConfig = async (root, value) => writeFile(path.join(root, 'banner.config.json'), JSON.stringify(value));
 const good = (result) => assert.equal(result.status, 0, result.stderr || result.stdout);

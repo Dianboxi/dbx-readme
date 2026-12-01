@@ -1,5 +1,5 @@
 {
-  "name": "dbx-readme",
+  "name": "dbx-repo",
   "version": "0.4.0",
   "description": "配置驱动的 README 横幅与仓库展示工具：多语言 README、GitHub description/topics、公开文档审计，附可移植 Agent Skills。",
   "type": "module",
@@ -42,11 +42,11 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/Dianboxi/dbx-readme.git"
+    "url": "git+https://github.com/Dianboxi/dbx-repo.git"
   },
-  "homepage": "https://github.com/Dianboxi/dbx-readme#readme",
+  "homepage": "https://github.com/Dianboxi/dbx-repo#readme",
   "bugs": {
-    "url": "https://github.com/Dianboxi/dbx-readme/issues"
+    "url": "https://github.com/Dianboxi/dbx-repo/issues"
   },
   "keywords": [
     "readme",

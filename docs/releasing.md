@@ -1,26 +1,26 @@
 # 发布流程
 
-本页是 `dbx-readme` 的发布检查清单。所有命令都在仓库根目录执行。
+本页是 `dbx-repo` 的发布检查清单。所有命令都在仓库根目录执行。
 
 ## 两条分发通道
 
 | 通道 | 载体 | 用户获取方式 |
 | --- | --- | --- |
-| CLI | npm 包 `dbx-readme`（bin `dbx`） | `npx dbx-readme@<version>` 或全局安装 |
-| Agent Skill | GitHub 仓库里的 `skills/dbx-readme/` | `npx skills add Dianboxi/dbx-readme --skill dbx-readme` |
+| CLI | npm 包 `dbx-repo`（bin `dbx`） | `npx dbx-repo@<version>` 或全局安装 |
+| Agent Skill | GitHub 仓库里的 `skills/dbx-readme/` | `npx skills add Dianboxi/dbx-repo --skill dbx-readme` |
 
 注意两者的边界：**skills CLI 从 GitHub 读取 skill 目录，不从 npm 包读取。** npm 发布解决的是 CLI 获取问题，不改变 skill 的安装命令。
 
 ## 当前发布状态
 
-- `main` 版本为 `0.4.0`；npm 已发布 `dbx-readme@0.2.2`（`dist-tags.latest` 指向它）。
+- `main` 版本为 `0.4.0`；npm 已发布旧包 `dbx-readme@0.3.0`（`dist-tags.latest` 指向它）；新包 `dbx-repo` 尚未发布。
 - 固定标签 `v0.2.2` 对应提交 `5f9a918`，产出 0.2.2 tarball。
 - CLI 通过 npm 分发，skill 通过 GitHub 的 `skills/` 目录分发；两条通道独立，互不替代。
 - 发布顺序：先 `npm publish`，再打 `v*` 标签；release workflow 只发布 npm 上尚不存在的版本。历史标签 `v0.1.0`、`v0.2.0`、`v0.2.1` 保持不动。
 
 ## 一次性前置
 
-1. 确认包名归属：`npm view dbx-readme version`。首次发布前为 404 属正常。
+1. 确认包名归属：`npm view dbx-repo version`。首次发布前为 404 属正常。
 2. 登录：`npm login`，账号需开启 2FA（发布时会要求 OTP）。
 3. 仓库管理员在 npm 上把 `.github/workflows/release.yml` 登记为 trusted publisher（可选，仅当希望由 CI 发布时需要；步骤见“CI 发布”一节）。
 
@@ -30,11 +30,11 @@
 
 ```
 npm error code E403
-npm error 403 Forbidden - PUT https://registry.npmjs.org/dbx-readme
+npm error 403 Forbidden - PUT https://registry.npmjs.org/dbx-repo
 npm error Two-factor authentication or granular access token with bypass 2fa enabled is required to publish packages.
 ```
 
-这是写入时的二次验证要求，不是包名、权限或组织归属问题；上面的 `prepublishOnly`、38 项测试与打包都已通过，失败只发生在最后的 PUT。四种处理方式：
+这是写入时的二次验证要求，不是包名、权限或组织归属问题；上面的 `prepublishOnly`、全部测试与打包都已通过，失败只发生在最后的 PUT。四种处理方式：
 
 1. **暂存发布（通行密钥账号的唯一可行路径）**：见下一节。上传阶段不需要 2FA，审批在浏览器里用通行密钥完成。
 2. **单次 OTP**：`npm publish --otp=<6 位代码>`。仅适用于用认证器 App（TOTP）的账号；`--otp` 不接受通行密钥。`prepublishOnly` 会先跑约 13 秒的检查，所以要在命令执行前刚生成代码。
@@ -60,17 +60,17 @@ npm stage view <stage-id>     # 核对版本、tag、access、shasum
 ## CI 发布：把 workflow 登记为 trusted publisher（OIDC，免 token）
 
 现状：`release.yml` 已经在推送 `v*` 标签时触发，具备 `id-token: write`，并且只在“npm 上还没有这个版本”时才真正发布。
-**目前它只会跳过**（日志：`dbx-readme@x.y.z is already published; skipping npm publish.`），因为包还没有登记 trusted publisher。这是预期行为，不是故障。
+**目前它只会跳过**（日志：`dbx-repo@x.y.z is already published; skipping npm publish.`），因为包还没有登记 trusted publisher。这是预期行为，不是故障。
 
 ### 一次性配置（npm 网页，需包所有者）
 
-1. 打开 `https://www.npmjs.com/package/dbx-readme/access`。
+1. 打开 `https://www.npmjs.com/package/dbx-repo/access`。
 2. 在 **Trusted Publisher** 区域选 **GitHub Actions**，按下表填写：
 
 | 字段 | 值 |
 | --- | --- |
 | Organization or user | `Dianboxi` |
-| Repository | `dbx-readme` |
+| Repository | `dbx-repo` |
 | Workflow filename | `release.yml`（**只写文件名**；填 `.github/workflows/release.yml` 会被拒） |
 | Environment name | 留空（工作流未声明 `environment:`） |
 
@@ -87,7 +87,7 @@ git commit -am "chore(release): <version>"
 git push
 
 # 2. 打标签并推送，由 CI 完成发布
-git tag -a v<version> -m "dbx-readme <version>"
+git tag -a v<version> -m "dbx-repo <version>"
 git push origin v<version>
 ```
 
@@ -116,18 +116,18 @@ git push origin v<version>
 
 ```bash
 npm run check                 # tsc --noEmit
-npm test                      # build + 38 项测试
+npm test                      # build + 全部测试
 npm pack                      # 人工核对 tarball 清单
 npm publish --dry-run         # 确认文件数、体积、registry 与 access
 ```
 
-`npm pack` 的清单应只包含 `bin/`、`dist/`、`skills/`、`package.json`、`README.md`、`LICENSE`、`THIRD_PARTY_NOTICES.md`。若出现 `test/`、`examples/`、`src/` 或 `.verification/`，先修 `files` 字段再继续。
+`npm pack` 的清单应只包含 `bin/`、`dist/`、`assets/`、`skills/`、`package.json`、`README.md`、`LICENSE`、`THIRD_PARTY_NOTICES.md`。若出现 `test/`、`examples/`、`src/` 或 `.verification/`，先修 `files` 字段再继续。
 
 安装烟测（用打出来的 tarball，而不是源码目录）：
 
 ```bash
 cd "$(mktemp -d)" && npm init -y
-npm install --no-audit --no-fund <repo>/dbx-readme-<version>.tgz
+npm install --no-audit --no-fund <repo>/dbx-repo-<version>.tgz
 ./node_modules/.bin/dbx --version
 ./node_modules/.bin/dbx init --cwd ./target --title "SMOKE TEST" --theme minimal
 ./node_modules/.bin/dbx generate --cwd ./target
@@ -156,17 +156,17 @@ npm publish
 ## 发布后验证
 
 ```bash
-npm view dbx-readme version dist.tarball
-npx --yes dbx-readme@<version> --version
+npm view dbx-repo version dist.tarball
+npx --yes dbx-repo@<version> --version
 ```
 
 然后提交一个文档提交，把 README 与 `skills/dbx-readme/SKILL.md` 的 CLI 入口从 GitHub git 源改为 npm 版本：
 
 ```bash
-npx --yes --package dbx-readme@<version> dbx --version
+npx --yes --package dbx-repo@<version> dbx --version
 ```
 
-在 npm 发布之前，skill 只能通过源码 checkout 或 `npx --package github:Dianboxi/dbx-readme#v<version> dbx` 调用 CLI；后者依赖 npm 的 git 源支持（受限环境会报 `EALLOWGIT`，需 `--allow-git=root`），不应作为默认文档路径。
+在 npm 发布之前，skill 只能通过源码 checkout 或 `npx --package github:Dianboxi/dbx-repo#v<version> dbx` 调用 CLI；后者依赖 npm 的 git 源支持（受限环境会报 `EALLOWGIT`，需 `--allow-git=root`），不应作为默认文档路径。
 
 ## Provenance
 
@@ -176,6 +176,6 @@ npx --yes --package dbx-readme@<version> dbx --version
 
 ## 回滚
 
-- 24 小时内可 `npm unpublish dbx-readme@<version>`，但该版本号将永久作废，需要重新发一个新 patch 版本。
-- 超过窗口期用 `npm deprecate dbx-readme@<version> "原因 + 建议版本"`，保留可安装性。
+- 24 小时内可 `npm unpublish dbx-repo@<version>`，但该版本号将永久作废，需要重新发一个新 patch 版本。
+- 超过窗口期用 `npm deprecate dbx-repo@<version> "原因 + 建议版本"`，保留可安装性。
 - git 侧回滚用 tag 删除 + 新 tag，不要 force-push `main`。

@@ -16,7 +16,7 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="project-banner.dark.svg">
-  <img alt="dbx-readme: folded signal logo with front-only ASCII glint" src="project-banner.light.svg" width="960">
+  <img alt="dbx-repo: folded signal logo with front-only ASCII glint" src="project-banner.light.svg" width="960">
 </picture>
 
 - [深色动态横幅](<project-banner.dark.svg>) / [浅色动态横幅](<project-banner.light.svg>)。

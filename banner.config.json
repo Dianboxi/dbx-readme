@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "preset": "scene",
   "theme": "ocean",
-  "title": "dbx-readme",
+  "title": "dbx-repo",
   "outputDir": "assets/banner",
   "options": {
     "source": "examples/deepseek-harness/art/whale-girl.png",

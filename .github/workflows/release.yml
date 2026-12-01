@@ -34,8 +34,9 @@ jobs:
       - name: Skip when this version is already on npm
         run: |
           version="$(node -p "require('./package.json').version")"
-          if npm view "dbx-readme@$version" version >/dev/null 2>&1; then
-            echo "dbx-readme@$version is already published; skipping npm publish."
+          package="$(node -p "require('./package.json').name")"
+          if npm view "$package@$version" version >/dev/null 2>&1; then
+            echo "$package@$version is already published; skipping npm publish."
             echo "ALREADY_PUBLISHED=1" >> "$GITHUB_ENV"
           fi
       - if: env.ALREADY_PUBLISHED != '1'

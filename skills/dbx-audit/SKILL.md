@@ -15,7 +15,7 @@ compatibility: 需要 Node.js 22 或更高版本。审计只读本地文件，�
 metadata:
   author: Dianboxi 电波系
   version: "0.4.0"
-  repository: https://github.com/Dianboxi/dbx-readme
+  repository: https://github.com/Dianboxi/dbx-repo
 ---
 
 # dbx-audit：公开文档与目录审计
@@ -36,8 +36,8 @@ dbx audit --cwd /absolute/path/to/repo --json
 ```
 
 - `--json` 输出结构化报告；人类阅读时省略它。`--strict` 让 warning 也以非零退出，适合发布前检查。
-- 命令不存在说明版本过旧：如实说明并给出升级命令（`npx --yes dbx-readme@0.4.0 audit --help`），不要编造参数，也不要自己写一套临时检查脚本冒充 CLI。
-- 在工具源码 checkout 中运行时，优先用本地入口：`node "/absolute/path/to/dbx-readme/bin/dbx.mjs" audit --cwd ...`，按 `dbx-readme` 技能里的入口选择规则处理。
+- 命令不存在说明版本过旧：如实说明并给出升级命令（`npx --yes dbx-repo@0.4.0 audit --help`），不要编造参数，也不要自己写一套临时检查脚本冒充 CLI。
+- 在工具源码 checkout 中运行时，优先用本地入口：`node "/absolute/path/to/dbx-repo/bin/dbx.mjs" audit --cwd ...`，按 `dbx-readme` 技能里的入口选择规则处理。
 - 退出码只表示是否存在 error（`--strict` 时包含 warning），不代表问题已经修完。把报告原文当证据，不要只看通过/失败。
 
 ## 3. 读懂报告

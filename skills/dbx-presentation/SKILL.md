@@ -12,7 +12,7 @@ compatibility: 需要 Node.js 22 或更高版本。远端元数据写入还需�
 metadata:
   author: Dianboxi 电波系
   version: "0.4.0"
-  repository: https://github.com/Dianboxi/dbx-readme
+  repository: https://github.com/Dianboxi/dbx-repo
 ---
 
 # dbx-presentation：仓库门面总编排
@@ -43,7 +43,7 @@ dbx audit --cwd /absolute/path/to/repo --json
 dbx topics get --cwd /absolute/path/to/repo --json
 
 # 横幅资源是否已就位、是否与配置一致
-node /absolute/path/to/dbx-readme/bin/dbx.mjs generate --cwd /absolute/path/to/repo --config banner.config.json --check
+node /absolute/path/to/dbx-repo/bin/dbx.mjs generate --cwd /absolute/path/to/repo --config banner.config.json --check
 ```
 
 README 受管块看文件里的 `<!-- readme-banner:start -->` / `<!-- readme-banner:end -->`（这对标记是稳定格式，**不要改写它们**）；语言条看 `README.md` 顶部是否只列真实存在的 `README.<lang>.md`。
@@ -67,10 +67,10 @@ README 受管块看文件里的 `<!-- readme-banner:start -->` / `<!-- readme-ba
 dbx audit --cwd /absolute/path/to/repo --json
 
 # 4.2 本地横幅资源
-node /absolute/path/to/dbx-readme/bin/dbx.mjs generate --cwd /absolute/path/to/repo --config banner.config.json
+node /absolute/path/to/dbx-repo/bin/dbx.mjs generate --cwd /absolute/path/to/repo --config banner.config.json
 
 # 4.3 README 正文与受管块（仅在用户明确授权编辑 README 时）
-node /absolute/path/to/dbx-readme/bin/dbx.mjs generate --cwd /absolute/path/to/repo --config banner.config.json --readme README.md
+node /absolute/path/to/dbx-repo/bin/dbx.mjs generate --cwd /absolute/path/to/repo --config banner.config.json --readme README.md
 
 # 4.4 远端元数据（仅在用户明确授权后）
 dbx topics plan --cwd /absolute/path/to/repo --json
@@ -83,7 +83,7 @@ dbx topics apply --cwd /absolute/path/to/repo --yes
 
 ```bash
 dbx audit --cwd /absolute/path/to/repo --json
-node /absolute/path/to/dbx-readme/bin/dbx.mjs generate --cwd /absolute/path/to/repo --config banner.config.json --check
+node /absolute/path/to/dbx-repo/bin/dbx.mjs generate --cwd /absolute/path/to/repo --config banner.config.json --check
 dbx topics get --cwd /absolute/path/to/repo --json
 git -C /absolute/path/to/repo status --short
 ```

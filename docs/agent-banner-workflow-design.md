@@ -8,7 +8,7 @@
 
 ## 1. 结论
 
-1. **dbx-readme 自己的 banner 已经做好**：`README.md:1-6` 顶部有受管 `<picture>`，`assets/banner/banner.light.still.png` 与 `banner.dark.still.png` 已生成，`node bin/dbx.mjs generate --cwd . --check` 返回 “Banner assets are up to date.”。项目自身配置现为 `scene` preset + `ocean` theme + 鲸鱼娘插画（2026-12-01 切换）；本文其余章节保留最初的工作流设计语境。
+1. **dbx-repo 自己的 banner 已经做好**：`README.md:1-6` 顶部有受管 `<picture>`，`assets/banner/banner.light.still.png` 与 `banner.dark.still.png` 已生成，`node bin/dbx.mjs generate --cwd . --check` 返回 “Banner assets are up to date.”。项目自身配置现为 `scene` preset + `ocean` theme + 鲸鱼娘插画（2026-12-01 切换）；本文其余章节保留最初的工作流设计语境。
 2. **“一句话生成”和“给仓库地址生成”目前都没有实现**。现在的 CLI 是确定性配置编译器：`init` 写配置，`generate` 按配置产出资产；它不知道仓库是什么、不会写文案、不会调用图像模型、不会把底图和文字合成。
 3. **目标形态在仓库里已有三套原型，但都只是样例**：`examples/deepseek-harness` 的鲸鱼娘 banner（`generate.py` + `whale-girl.png`）已经做出“右侧动漫底图 + 半调点阵 + 左侧标题”的效果；`examples/halftone-editor` 的“图文场景”模式已经把参数面板做出来了；更关键的是 `examples/pixel-game-vfx` 已经有一套完整的 **Fusion 像素文字引擎**（`pixel-text.mjs` / `fusion-font.mjs` / `localized-text.mjs`，37,856 个可渲染字符、CJK 禁则换行、整数缩放、越界报错），它已经把“静态文字层”做出来了，只是没有注册成 CLI preset。
 4. **已落地切口**：新增 `scene` preset，把“底图 + 网点风格 + 左右构图 + 文字层 + 浅深双主题”做成确定性 renderer。P0 用 `opentype.js` + display 字体复刻鲸鱼娘同款，输出 1440×440 PNG/SVG；Fusion 像素文字引擎作为后续像素风变体。把“一句话 / 仓库地址”放在 `dbx-readme` Skill 层，由 agent 负责仓库理解、文案、图像生成和交付确认。**不要把模型调用塞进 CLI。**
@@ -627,7 +627,7 @@ Agent 的回复应该先像这样：
 
 ### Phase 0：视觉验证（不写产品代码）
 
-- 用 Banner Studio 的 scene 模式，拿 3 个真实 DSH 插件仓库（含 `dbx-readme` 自己 + 2 个插件）做 banner。
+- 用 Banner Studio 的 scene 模式，拿 3 个真实 DSH 插件仓库（含 `dbx-repo` 自己 + 2 个插件）做 banner。
 - 记录每套 `banner.ascii-scene.json` 和人工调整点。
 - 目标：验证 3 件事：左侧留白够不够、中文标题在 1280×288（P0 目标）与 1440×440（Studio 预览）两种比例下是否都可读、light 版是否成立。
 - 产出：3 组对比图 + 参数表；如果 3 组里有 2 组需要大改，说明参数模型要调整。

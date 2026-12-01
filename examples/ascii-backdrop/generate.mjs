@@ -57,7 +57,7 @@ function backdrop(theme, variant) {
 
 function banner(theme, variant) {
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-labelledby="title description">
-  <title id="title">dbx-readme</title>
+  <title id="title">dbx-repo</title>
   <desc id="description">Reusable banners for every repository. Sparse ASCII characters fade into a moonlit horizon and the Earth on the right.</desc>
   <defs><clipPath id="frame"><rect width="${width}" height="${height}" rx="16"/></clipPath></defs>
   <g clip-path="url(#frame)">
@@ -67,7 +67,7 @@ function banner(theme, variant) {
   <rect x=".5" y=".5" width="${width - 1}" height="${height - 1}" rx="15.5" fill="none" stroke="${theme.edge}"/>
   <g font-family="'Cascadia Mono', Consolas, Menlo, monospace" aria-hidden="true">
     <text x="76" y="107" font-size="16" font-weight="600" letter-spacing="2.3" fill="${theme.accent}">${escape('>_  README TOOLKIT')}</text>
-    <text x="72" y="184" font-size="71" font-weight="700" letter-spacing="-3.4" fill="${theme.ink}">dbx-readme</text>
+    <text x="72" y="184" font-size="71" font-weight="700" letter-spacing="-3.4" fill="${theme.ink}">dbx-repo</text>
     <text x="76" y="225" font-size="20" fill="${theme.sub}">Reusable banners for every repository</text>
   </g>
 </svg>\n`;

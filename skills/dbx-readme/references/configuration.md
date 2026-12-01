@@ -130,7 +130,7 @@ ASCII 大标题支持所选内置字体的字母、数字、空格以及这些�
 需要 Node.js >=22。源码 checkout 中先在**工具目录**运行 `npm install`（`prepare` 自动构建），然后使用本地入口，不必联网重装自己：
 
 ```sh
-node "/absolute/path/dbx-readme/bin/dbx.mjs" --help
+node "/absolute/path/dbx-repo/bin/dbx.mjs" --help
 ```
 
 npm 上已发布固定版本，优先用它（bin 名 `dbx`）：
@@ -143,29 +143,29 @@ npx --yes dbx-readme@0.2.2 --help
 只用 `npm view` 实际列出的版本；查不到就别用裸 `npx dbx-readme`，也不要臆造版本。需要审计源码或 registry 不可达时，改用 GitHub 的固定标签：
 
 ```sh
-npx --yes --package github:Dianboxi/dbx-readme#v0.2.2 dbx --help
+npx --yes --package github:Dianboxi/dbx-repo#v0.2.2 dbx --help
 ```
 
 GitHub 入口需要 Git 和网络。以下示例以本地入口说明目标隔离；Windows 可使用 `C:/work/my-project` 等经 shell 正确引用的路径。
 
 ```sh
 # 在目标仓库中创建配置；不会生成图片或编辑 README
-node "/absolute/path/dbx-readme/bin/dbx.mjs" init --cwd "/absolute/path/my-project" --config "banner.config.json" --preset ascii --theme ocean --title "MY PROJECT" --tagline "Build something useful" --art donut --effect glint
+node "/absolute/path/dbx-repo/bin/dbx.mjs" init --cwd "/absolute/path/my-project" --config "banner.config.json" --preset ascii --theme ocean --title "MY PROJECT" --tagline "Build something useful" --art donut --effect glint
 
 # 默认按 preset 的 exportDefaults 生成：ascii 出两张 SVG；halftone 出两张 PNG
-node "/absolute/path/dbx-readme/bin/dbx.mjs" generate --cwd "/absolute/path/my-project" --config "banner.config.json"
+node "/absolute/path/dbx-repo/bin/dbx.mjs" generate --cwd "/absolute/path/my-project" --config "banner.config.json"
 
 # halftone 动图：GIF 或 APNG（自动附带静态 PNG 回退）
-node "/absolute/path/dbx-readme/bin/dbx.mjs" generate --cwd "/absolute/path/my-project" --config "banner.config.json" --export gif
+node "/absolute/path/dbx-repo/bin/dbx.mjs" generate --cwd "/absolute/path/my-project" --config "banner.config.json" --export gif
 
 # halftone 网页运行时：额外写 atlas / player.js / embed.html
-node "/absolute/path/dbx-readme/bin/dbx.mjs" generate --cwd "/absolute/path/my-project" --config "banner.config.json" --export apng --web
+node "/absolute/path/dbx-repo/bin/dbx.mjs" generate --cwd "/absolute/path/my-project" --config "banner.config.json" --export apng --web
 
 # 仅用户授权插入时使用 --readme
-node "/absolute/path/dbx-readme/bin/dbx.mjs" generate --cwd "/absolute/path/my-project" --config "banner.config.json" --readme "README.md"
+node "/absolute/path/dbx-repo/bin/dbx.mjs" generate --cwd "/absolute/path/my-project" --config "banner.config.json" --readme "README.md"
 
 # 无写入检查：只有传入 --readme，才同时检查该受管块
-node "/absolute/path/dbx-readme/bin/dbx.mjs" generate --cwd "/absolute/path/my-project" --config "banner.config.json" --readme "README.md" --check
+node "/absolute/path/dbx-repo/bin/dbx.mjs" generate --cwd "/absolute/path/my-project" --config "banner.config.json" --readme "README.md" --check
 ```
 
 `init --force` 会允许覆盖已有配置，不是常规流程，也不应由 agent 自动添加。高级选项通过 JSON 编辑，不存在 `init --font` 或 `init --background` 等标志。`generate --json`、`presets --json`、`themes --json` 提供机器可读输出。

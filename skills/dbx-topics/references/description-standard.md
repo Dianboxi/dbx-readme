@@ -31,7 +31,7 @@
 
 ### 好
 
-- `dbx-readme — 用 JSON 配置生成 README 双主题横幅的 CLI 与 Agent 技能。`
+- `dbx-repo — 用 JSON 配置生成 README 双主题横幅的 CLI 与 Agent 技能。`
 - `面向独立开发者的本地优先记账应用：导入 CSV、自动分类、数据不出本机。`
 - `把户型图还原成可交互装修设计网页的 Agent 技能，支持 2D/3D 与水电排布。`
 
@@ -40,7 +40,7 @@
 - `一个非常强大、好用、优雅、现代化的开源项目。`（没有信息）
 - `README banner generator, ascii art, svg, dark mode, cli, npm, agent skill, awesome tool`（关键词堆）
 - `本项目旨在为用户提供一站式全链路解决方案。`（空话）
-- `dbx-readme is a tool.`（没有受众与差异）
+- `dbx-repo is a tool.`（没有受众与差异）
 
 ## 4. 长度与格式
 
@@ -61,7 +61,7 @@
 
 ```text
 当前：一个用于生成 README 横幅的工具。
-候选 A：dbx-readme — 用 JSON 配置生成 README 双主题横幅的 CLI 与 Agent 技能。
+候选 A：dbx-repo — 用 JSON 配置生成 README 双主题横幅的 CLI 与 Agent 技能。
 候选 B：给仓库加一条会动的 ASCII 横幅：本地 CLI 生成、深浅色成对、可直接插入 README。
 推荐：A（覆盖 CLI + 技能两类读者，事实与 README 一致；B 更像广告语）。
 ```

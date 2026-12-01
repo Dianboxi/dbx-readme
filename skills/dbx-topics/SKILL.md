@@ -14,7 +14,7 @@ compatibility: Requires Node.js 22 or later and an authenticated GitHub CLI (gh)
 metadata:
   author: Dianboxi 电波系
   version: "0.4.0"
-  repository: https://github.com/Dianboxi/dbx-readme
+  repository: https://github.com/Dianboxi/dbx-repo
 ---
 
 # dbx-topics：仓库简介与话题标签
@@ -33,7 +33,7 @@ metadata:
 dbx topics --help
 ```
 
-命令缺失说明用的是旧版本（`< 0.3.0`）。此时如实说明，请用户升级（`npx --yes dbx-readme@0.4.0 topics --help`），
+命令缺失说明用的是旧版本（`< 0.3.0`）。此时如实说明，请用户升级（`npx --yes dbx-repo@0.4.0 topics --help`），
 **不要自己编造参数，也不要绕过工具直接用 `gh repo edit`** —— 那等于替用户扩大了授权范围。
 
 ## 3. 读现状
@@ -60,7 +60,7 @@ dbx topics get --cwd /absolute/path/to/repo --json    # 结构化
 ```json
 {
   "schemaVersion": 1,
-  "description": "dbx-readme — 用 JSON 配置生成 README 双主题横幅的 CLI 与 Agent 技能。",
+  "description": "dbx-repo — 用 JSON 配置生成 README 双主题横幅的 CLI 与 Agent 技能。",
   "topics": ["readme", "banner-generator", "ascii-art", "cli", "agent-skills"]
 }
 ```

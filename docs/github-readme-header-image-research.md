@@ -125,7 +125,7 @@
 
 ---
 
-## 七、对本项目 dbx-readme 的启示
+## 七、对本项目 dbx-repo 的启示
 
 - 项目当前已在 README 顶部用 **`<picture>` + `prefers-color-scheme` 切换 `assets/banner/banner.dark.still.png` / `banner.light.still.png`，并 `img width="960"`** —— 这仍然符合「深浅双主题 + 只写 width + 居中等」的最佳实践，方向正确。
 - 可补强：
@@ -135,7 +135,7 @@
   4. **2× 导出**：位图版按 2 倍像素导出。
   5. **体积**：ASCII/像素横幅优先输出 SVG，位图控制 <1 MB。
   6. **README 顶部顺序**：对齐 Standard Readme `Title → Banner → Badges → 短描述`。
-  7. **alt 文本**：`<img alt="dbx-readme banner">` 之类。
+  7. **alt 文本**：`<img alt="dbx-repo banner">` 之类。
 
 ---
 
